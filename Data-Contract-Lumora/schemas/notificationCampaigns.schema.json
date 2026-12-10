@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/notificationCampaigns.schema.json",
+  "title": "NotificationCampaign",
+  "description": "Pesan terjadwal ke pelanggan (push, email, WhatsApp).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "message",
+    "channel",
+    "audience",
+    "scheduledAt",
+    "sentAt",
+    "status",
+    "createdById",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "title": {
+      "type": "string",
+      "description": "Judul"
+    },
+    "message": {
+      "type": "string",
+      "description": "Isi"
+    },
+    "channel": {
+      "enum": [
+        "push",
+        "email",
+        "whatsapp"
+      ],
+      "description": "Kanal"
+    },
+    "audience": {
+      "enum": [
+        "all",
+        "members",
+        "gold_plus",
+        "inactive_90d"
+      ],
+      "description": "Target"
+    },
+    "scheduledAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Jadwal kirim"
+    },
+    "sentAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Terkirim"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "scheduled",
+        "sent",
+        "cancelled"
+      ],
+      "description": "Status"
+    },
+    "createdById": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Pembuat"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "notification_campaigns",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "createdById": "staffUsers"
+  }
+}

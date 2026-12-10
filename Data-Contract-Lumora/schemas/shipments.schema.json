@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/shipments.schema.json",
+  "title": "Shipment",
+  "description": "Pengiriman satu pesanan. Dibuat saat pesanan mulai dikemas; resi diisi saat dikirim.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "orderId",
+    "methodId",
+    "trackingNumber",
+    "status",
+    "fee",
+    "weightGram",
+    "shippedAt",
+    "deliveredAt",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "orderId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pesanan"
+    },
+    "methodId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Layanan"
+    },
+    "trackingNumber": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Nomor resi"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "shipped",
+        "in_transit",
+        "delivered",
+        "returned"
+      ],
+      "description": "Status"
+    },
+    "fee": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Ongkir; sama dengan orders.shippingFee"
+    },
+    "weightGram": {
+      "type": "integer",
+      "description": "Berat total"
+    },
+    "shippedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Dikirim"
+    },
+    "deliveredAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Diterima"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "shipments",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "orderId"
+    ]
+  ],
+  "x-references": {
+    "orderId": "orders",
+    "methodId": "shippingMethods"
+  }
+}

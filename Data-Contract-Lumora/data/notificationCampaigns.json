@@ -1,0 +1,41 @@
+[
+  {
+    "id": "577e1f86-5b81-5336-84dd-ad89dc8d4864",
+    "title": "12.12 sebentar lagi",
+    "message": "Diskon sampai 30% mulai 12 Desember.",
+    "channel": "push",
+    "audience": "all",
+    "scheduledAt": "2026-12-11T01:00:00Z",
+    "sentAt": null,
+    "status": "scheduled",
+    "createdById": "b4ec7efc-f520-5edf-9063-1c821b9ee83e",
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "0a76d19c-4724-574b-81de-aceeda31baea",
+    "title": "Rilis Jumat",
+    "message": "Koleksi linen sudah tayang.",
+    "channel": "email",
+    "audience": "members",
+    "scheduledAt": "2026-12-04T02:00:00Z",
+    "sentAt": "2026-12-04T02:01:10Z",
+    "status": "sent",
+    "createdById": "b4ec7efc-f520-5edf-9063-1c821b9ee83e",
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "2d9ab2e1-8ff2-5496-884b-fa12951b6a35",
+    "title": "Hadiah untuk member Gold",
+    "message": "Voucher khusus menunggu Anda.",
+    "channel": "whatsapp",
+    "audience": "gold_plus",
+    "scheduledAt": "2026-12-15T03:00:00Z",
+    "sentAt": null,
+    "status": "draft",
+    "createdById": "b4ec7efc-f520-5edf-9063-1c821b9ee83e",
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

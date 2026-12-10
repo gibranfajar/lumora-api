@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/payments.schema.json",
+  "title": "Payment",
+  "description": "Percobaan pembayaran. Satu pesanan boleh punya beberapa (mis. gagal lalu coba metode lain).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "orderId",
+    "method",
+    "provider",
+    "providerReference",
+    "status",
+    "amount",
+    "paidAt",
+    "expiresAt",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "orderId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pesanan"
+    },
+    "method": {
+      "enum": [
+        "card",
+        "virtual_account",
+        "qris",
+        "ewallet"
+      ],
+      "description": "Metode"
+    },
+    "provider": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Penyedia pembayaran"
+    },
+    "providerReference": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ID transaksi di penyedia"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "paid",
+        "failed",
+        "expired",
+        "refunded",
+        "partially_refunded"
+      ],
+      "description": "Status"
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Jumlah yang ditagih"
+    },
+    "paidAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Waktu bayar"
+    },
+    "expiresAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Batas bayar"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "payments",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "orderId": "orders"
+  }
+}

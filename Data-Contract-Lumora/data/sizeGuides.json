@@ -1,0 +1,47 @@
+[
+  {
+    "id": "c9becc66-8626-57b0-9590-2e30dcb9e21c",
+    "categoryId": null,
+    "size": "XS",
+    "chestCm": 48,
+    "lengthCm": 62,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "f6faaedb-66b2-5a88-a6a4-9b2d19fae739",
+    "categoryId": null,
+    "size": "S",
+    "chestCm": 51,
+    "lengthCm": 65,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "c48a8a2c-07ff-5bce-b267-126f0f00f585",
+    "categoryId": null,
+    "size": "M",
+    "chestCm": 54,
+    "lengthCm": 68,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "295ed68e-9646-5196-a239-95b4ab079962",
+    "categoryId": null,
+    "size": "L",
+    "chestCm": 57,
+    "lengthCm": 71,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "0d7f4fb0-5fc1-5e89-a2bd-a96197cc9ef1",
+    "categoryId": null,
+    "size": "XL",
+    "chestCm": 60,
+    "lengthCm": 74,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

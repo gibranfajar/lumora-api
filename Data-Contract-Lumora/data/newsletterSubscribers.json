@@ -1,0 +1,37 @@
+[
+  {
+    "id": "e765ae27-e8cd-5352-bd99-ab023db28fb5",
+    "email": "buletin1@example.com",
+    "isActive": true,
+    "createdAt": "2026-11-11T03:00:00Z",
+    "updatedAt": "2026-11-11T03:00:00Z"
+  },
+  {
+    "id": "e67aa2e2-9efc-5d86-ae9f-9395c857a3d7",
+    "email": "buletin2@example.com",
+    "isActive": true,
+    "createdAt": "2026-11-12T03:00:00Z",
+    "updatedAt": "2026-11-12T03:00:00Z"
+  },
+  {
+    "id": "89ac7ce5-5973-5b2c-8a43-28d544e13f2b",
+    "email": "buletin3@example.com",
+    "isActive": true,
+    "createdAt": "2026-11-13T03:00:00Z",
+    "updatedAt": "2026-11-13T03:00:00Z"
+  },
+  {
+    "id": "13b13d1f-81eb-5abe-abd3-6bcabfa2eaf8",
+    "email": "buletin4@example.com",
+    "isActive": true,
+    "createdAt": "2026-11-14T03:00:00Z",
+    "updatedAt": "2026-11-14T03:00:00Z"
+  },
+  {
+    "id": "950ec042-56ce-5a06-ac66-3009ee1a987f",
+    "email": "buletin5@example.com",
+    "isActive": true,
+    "createdAt": "2026-11-15T03:00:00Z",
+    "updatedAt": "2026-11-15T03:00:00Z"
+  }
+]

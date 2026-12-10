@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/giftCards.schema.json",
+  "title": "GiftCard",
+  "description": "Kartu hadiah.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "code",
+    "initialAmount",
+    "balance",
+    "recipientEmail",
+    "expiresAt",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "code": {
+      "type": "string",
+      "description": "Kode"
+    },
+    "initialAmount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Nilai awal"
+    },
+    "balance": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Saldo"
+    },
+    "recipientEmail": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "email",
+      "description": "Penerima"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Kedaluwarsa"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Aktif"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "gift_cards",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "code"
+    ]
+  ],
+  "x-references": {}
+}

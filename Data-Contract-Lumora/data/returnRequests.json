@@ -1,0 +1,26 @@
+[
+  {
+    "id": "77014652-9f95-5a8c-8cb4-a1ddbbca579e",
+    "orderId": "d0f793f1-111b-5e94-8bb5-1d9c3e165dbb",
+    "reason": "Barang tidak sesuai ukuran.",
+    "resolution": "store_credit",
+    "status": "completed",
+    "decidedById": "4346c338-ffc3-5da8-abfe-80182e13f17d",
+    "decidedAt": "2026-09-10T11:27:00Z",
+    "note": "Disetujui, diganti kredit toko.",
+    "createdAt": "2026-09-09T23:27:00Z",
+    "updatedAt": "2026-09-11T17:27:00Z"
+  },
+  {
+    "id": "df99c08b-0263-5bf4-9c9f-373e93532cc0",
+    "orderId": "920c976d-1915-50b7-8085-db606d4c9963",
+    "reason": "Ukuran tidak pas, minta tukar.",
+    "resolution": "exchange",
+    "status": "requested",
+    "decidedById": null,
+    "decidedAt": null,
+    "note": null,
+    "createdAt": "2026-11-19T10:56:00Z",
+    "updatedAt": "2026-11-19T10:56:00Z"
+  }
+]

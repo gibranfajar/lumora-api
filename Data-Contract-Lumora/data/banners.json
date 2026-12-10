@@ -1,0 +1,87 @@
+[
+  {
+    "id": "90dbf393-877d-5a6f-a8bc-501a6c8d2771",
+    "title": {
+      "id": "Jurnal 04 — Edisi linen",
+      "en": "Journal 04 — Linen edit"
+    },
+    "placement": "home_journal",
+    "image": "banners/journal.webp",
+    "link": "/product",
+    "channel": "all",
+    "sortOrder": 1,
+    "startsAt": "2026-10-31T17:00:00Z",
+    "endsAt": "2027-02-28T16:59:59Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "e0bf2bdf-d9e4-5a23-bc24-16280b88ac95",
+    "title": {
+      "id": "Pria",
+      "en": "Menswear"
+    },
+    "placement": "home_menswear",
+    "image": "banners/menswear.webp",
+    "link": "/product",
+    "channel": "all",
+    "sortOrder": 2,
+    "startsAt": "2026-10-31T17:00:00Z",
+    "endsAt": "2027-02-28T16:59:59Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "d657d43f-257f-5c73-87d1-7b439ef5729e",
+    "title": {
+      "id": "Wanita",
+      "en": "Womenswear"
+    },
+    "placement": "home_womenswear",
+    "image": "banners/womenswear.webp",
+    "link": "/product",
+    "channel": "all",
+    "sortOrder": 3,
+    "startsAt": "2026-10-31T17:00:00Z",
+    "endsAt": "2027-02-28T16:59:59Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "df19ca2a-6e93-5ce5-b3f1-33d99ece1fdf",
+    "title": {
+      "id": "Dirancang perlahan. Dipakai di mana saja.",
+      "en": "Designed slowly. Worn anywhere."
+    },
+    "placement": "home_quote",
+    "image": "banners/quote.webp",
+    "link": "/product",
+    "channel": "all",
+    "sortOrder": 4,
+    "startsAt": "2026-10-31T17:00:00Z",
+    "endsAt": "2027-02-28T16:59:59Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "6d43a279-3cbc-534d-81a2-a4a381948f98",
+    "title": {
+      "id": "Gabung dan dapatkan akses awal",
+      "en": "Join for early access"
+    },
+    "placement": "home_join",
+    "image": "banners/join.webp",
+    "link": "/sign-up",
+    "channel": "all",
+    "sortOrder": 5,
+    "startsAt": "2026-10-31T17:00:00Z",
+    "endsAt": "2027-02-28T16:59:59Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

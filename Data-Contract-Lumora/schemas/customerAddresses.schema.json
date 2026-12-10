@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/customerAddresses.schema.json",
+  "title": "CustomerAddress",
+  "description": "Buku alamat. Pesanan menyalin alamat saat dibuat, jadi mengubah di sini tidak memengaruhi pesanan lama.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "customerId",
+    "label",
+    "recipientName",
+    "phone",
+    "street",
+    "district",
+    "city",
+    "province",
+    "postalCode",
+    "country",
+    "isDefault",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "customerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pemilik"
+    },
+    "label": {
+      "type": "string",
+      "description": "Rumah, Kantor, dst."
+    },
+    "recipientName": {
+      "type": "string",
+      "description": "Penerima"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Telepon penerima"
+    },
+    "street": {
+      "type": "string",
+      "description": "Jalan dan nomor"
+    },
+    "district": {
+      "type": "string",
+      "description": "Kecamatan"
+    },
+    "city": {
+      "type": "string",
+      "description": "Kota/kabupaten"
+    },
+    "province": {
+      "type": "string",
+      "description": "Provinsi"
+    },
+    "postalCode": {
+      "type": "string",
+      "description": "Kode pos, 5 digit"
+    },
+    "country": {
+      "type": "string",
+      "description": "Negara"
+    },
+    "isDefault": {
+      "type": "boolean",
+      "description": "Alamat utama"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "en"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "customer_addresses",
+  "x-primaryKey": ["id"],
+  "x-unique": [],
+  "x-references": {
+    "customerId": "customers"
+  }
+}

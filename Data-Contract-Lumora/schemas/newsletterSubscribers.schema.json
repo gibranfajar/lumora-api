@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/newsletterSubscribers.schema.json",
+  "title": "NewsletterSubscriber",
+  "description": "Pelanggan buletin (boleh belum punya akun).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "email",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Huruf kecil, unik"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Masih berlangganan"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "newsletter_subscribers",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "email"
+    ]
+  ],
+  "x-references": {}
+}

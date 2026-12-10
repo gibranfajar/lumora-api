@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/orders.schema.json",
+  "title": "Order",
+  "description": "Pesanan. Harga, diskon, dan alamat disalin saat dibuat. Pembayaran dan pengiriman ada di tabel sendiri.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "orderNumber",
+    "customerId",
+    "status",
+    "itemsSubtotal",
+    "voucherId",
+    "voucherDiscount",
+    "memberDiscount",
+    "shippingFee",
+    "shippingDiscount",
+    "grandTotal",
+    "shippingAddress",
+    "customerNote",
+    "internalNote",
+    "placedAt",
+    "paymentExpiresAt",
+    "completedAt",
+    "cancelledAt",
+    "cancelReason",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "orderNumber": {
+      "type": "string",
+      "description": "Nomor invoice, mis. LMA-20261208-249275"
+    },
+    "customerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pembeli"
+    },
+    "status": {
+      "enum": [
+        "pending_payment",
+        "packed",
+        "shipped",
+        "completed",
+        "cancelled",
+        "return_requested",
+        "refunded"
+      ],
+      "description": "Siklus pesanan; lihat docs/order-lifecycle.md"
+    },
+    "itemsSubtotal": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Jumlah harga barang setelah diskon produk/flash sale"
+    },
+    "voucherId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Voucher yang dipakai"
+    },
+    "voucherDiscount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Potongan voucher (bukan ongkir)"
+    },
+    "memberDiscount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Potongan level member"
+    },
+    "shippingFee": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Ongkir sebelum potongan"
+    },
+    "shippingDiscount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Potongan ongkir (gratis ongkir atau voucher ongkir)"
+    },
+    "grandTotal": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total yang dibayar"
+    },
+    "shippingAddress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipientName",
+        "phone",
+        "street",
+        "district",
+        "city",
+        "province",
+        "postalCode",
+        "country"
+      ],
+      "properties": {
+        "recipientName": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "street": {
+          "type": "string"
+        },
+        "district": {
+          "type": "string",
+          "description": "Kecamatan"
+        },
+        "city": {
+          "type": "string"
+        },
+        "province": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string",
+          "pattern": "^[0-9]{5}$"
+        },
+        "country": {
+          "type": "string"
+        }
+      },
+      "description": "Salinan alamat saat pesanan dibuat"
+    },
+    "customerNote": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Catatan pembeli"
+    },
+    "internalNote": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Catatan staf, tidak tampil ke pembeli"
+    },
+    "placedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat"
+    },
+    "paymentExpiresAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Batas bayar; lewat dari ini pesanan otomatis batal"
+    },
+    "completedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Selesai"
+    },
+    "cancelledAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Dibatalkan"
+    },
+    "cancelReason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Alasan batal"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "orders",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "orderNumber"
+    ]
+  ],
+  "x-references": {
+    "customerId": "customers",
+    "voucherId": "vouchers"
+  }
+}

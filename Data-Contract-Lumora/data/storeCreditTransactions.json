@@ -1,0 +1,11 @@
+[
+  {
+    "id": "1397f00d-0740-59d1-a37e-09d9a8895282",
+    "customerId": "5c43d634-1d59-5c1e-abe1-a6166edbf23d",
+    "amount": 718200,
+    "reason": "return",
+    "orderId": "d0f793f1-111b-5e94-8bb5-1d9c3e165dbb",
+    "expiresAt": "2027-03-10T17:27:00Z",
+    "createdAt": "2026-09-11T17:27:00Z"
+  }
+]

@@ -1,0 +1,87 @@
+# Production — server dengan Traefik dan Postgres di network eksternal.
+# .env ada di folder yang sama (tidak ikut image); contoh: .env.production.example
+#
+#   docker compose up -d --build
+#
+# Prasyarat (sekali saja):
+#   docker volume create lumora-storage
+#   network eksternal: traefik, database-net
+
+name: lumora-backend
+
+x-lumora: &lumora
+  image: lumora-backend:latest
+  env_file: .env
+  # Hanya lumora_storage yang boleh ditulisi.
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  # Membuat/memperbarui tabel, lalu selesai. Aman diulang di setiap deploy.
+  migrate:
+    <<: *lumora
+    build: .
+    container_name: lumora-migrate
+    command: ["migrate"]
+    restart: "no"
+    networks:
+      - database-net
+
+  app:
+    <<: *lumora
+    container_name: lumora-backend
+    restart: unless-stopped
+    environment:
+      HTTP_ADDR: 0.0.0.0:8080
+      MEDIA_DIR: /data/media
+      # Hanya bisa dijangkau lewat Traefik, jadi X-Forwarded-For darinya dipercaya.
+      TRUST_PROXY: "true"
+      MIDTRANS_NOTIFICATION_URL: https://api-lumora.aksacode.xyz/v1/webhooks/midtrans
+    volumes:
+      - storage:/data/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - lumora-net
+      - database-net
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+
+      # HTTPS
+      - "traefik.http.routers.lumora-api.rule=Host(`api-lumora.aksacode.xyz`)"
+      - "traefik.http.routers.lumora-api.entrypoints=websecure"
+      - "traefik.http.routers.lumora-api.tls=true"
+      - "traefik.http.routers.lumora-api.tls.certresolver=letsencrypt"
+      - "traefik.http.services.lumora-api.loadbalancer.server.port=8080"
+
+      # HTTP -> HTTPS
+      - "traefik.http.routers.lumora-api-http.rule=Host(`api-lumora.aksacode.xyz`)"
+      - "traefik.http.routers.lumora-api-http.entrypoints=web"
+      - "traefik.http.routers.lumora-api-http.middlewares=lumora-api-https"
+      - "traefik.http.middlewares.lumora-api-https.redirectscheme.scheme=https"
+
+volumes:
+  storage:
+    external: true
+    name: lumora-storage
+
+networks:
+  lumora-net:
+    driver: bridge
+    name: lumora-net
+  traefik:
+    external: true
+  database-net:
+    external: true

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/banners.schema.json",
+  "title": "Banner",
+  "description": "Banner beranda. Tayang jika isActive dan tanggal sedang berlaku.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "placement",
+    "image",
+    "link",
+    "channel",
+    "sortOrder",
+    "startsAt",
+    "endsAt",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "title": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Judul"
+    },
+    "placement": {
+      "enum": [
+        "home_journal",
+        "home_menswear",
+        "home_womenswear",
+        "home_quote",
+        "home_join"
+      ],
+      "description": "Posisi"
+    },
+    "image": {
+      "type": "string",
+      "description": "Gambar"
+    },
+    "link": {
+      "type": "string",
+      "description": "Tujuan"
+    },
+    "channel": {
+      "enum": ["all", "web", "app"],
+      "description": "Web, app, atau keduanya"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "Urutan"
+    },
+    "startsAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Mulai"
+    },
+    "endsAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Selesai"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Aktif"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "en"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "banners",
+  "x-primaryKey": ["id"],
+  "x-unique": [],
+  "x-references": {}
+}

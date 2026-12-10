@@ -1,0 +1,98 @@
+[
+  {
+    "id": "c7448eb4-c7b8-5646-a1c1-5951c78e4229",
+    "code": "superadmin",
+    "name": "Super Admin",
+    "permissions": [
+      "dashboard.read",
+      "reports.read",
+      "orders.read",
+      "orders.write",
+      "returns.write",
+      "products.read",
+      "products.write",
+      "inventory.write",
+      "customers.read",
+      "customers.write",
+      "reviews.moderate",
+      "support.write",
+      "promotions.write",
+      "content.write",
+      "users.manage",
+      "settings.manage",
+      "audit.read"
+    ],
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "12c4415d-89da-563b-b820-d8974b2a6372",
+    "code": "manager",
+    "name": "Manager",
+    "permissions": [
+      "dashboard.read",
+      "reports.read",
+      "orders.read",
+      "orders.write",
+      "returns.write",
+      "customers.read",
+      "promotions.write",
+      "audit.read"
+    ],
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "58baaf62-8b54-5f1b-9aa1-fdb735e883be",
+    "code": "content",
+    "name": "Produk & Konten",
+    "permissions": [
+      "products.read",
+      "products.write",
+      "promotions.write",
+      "content.write"
+    ],
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "a48f05ac-6ff4-5552-b576-d8046491c0be",
+    "code": "warehouse",
+    "name": "Gudang",
+    "permissions": [
+      "orders.read",
+      "orders.write",
+      "products.read",
+      "inventory.write"
+    ],
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "74335104-f98e-5349-8564-96ae57a208bc",
+    "code": "cs",
+    "name": "Customer Service",
+    "permissions": [
+      "orders.read",
+      "customers.read",
+      "returns.write",
+      "reviews.moderate",
+      "support.write"
+    ],
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "5915d98c-c254-53a5-87d4-1239715b799d",
+    "code": "finance",
+    "name": "Finance",
+    "permissions": [
+      "dashboard.read",
+      "reports.read",
+      "orders.read",
+      "returns.write"
+    ],
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

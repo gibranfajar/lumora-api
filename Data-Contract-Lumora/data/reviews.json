@@ -1,0 +1,80 @@
+[
+  {
+    "id": "556a41ca-69d9-5f7f-8d91-77b80aa79f3c",
+    "productId": "0adb5a86-99dd-582d-a8b7-7a49ab288b49",
+    "customerId": "c69773f5-f3e8-5494-8043-e47265adf870",
+    "orderItemId": "28ae27e7-0d4b-58ee-b352-d7b6aec3e8ea",
+    "rating": 5,
+    "comment": "Bahannya tebal dan nyaman.",
+    "status": "published",
+    "reply": "Terima kasih atas ulasannya!",
+    "repliedAt": "2026-06-24T12:02:00Z",
+    "createdAt": "2026-06-23T12:02:00Z",
+    "updatedAt": "2026-06-23T12:02:00Z"
+  },
+  {
+    "id": "6871322e-a3b1-594d-a054-08b1dc06acf2",
+    "productId": "024ac652-d30b-56cb-a324-c8bc98c41d6f",
+    "customerId": "c69773f5-f3e8-5494-8043-e47265adf870",
+    "orderItemId": "675045d8-b60f-55e7-bf77-cd6ff80f2391",
+    "rating": 4,
+    "comment": "Warna sesuai foto, jahitan rapi.",
+    "status": "published",
+    "reply": null,
+    "repliedAt": null,
+    "createdAt": "2026-07-05T23:58:00Z",
+    "updatedAt": "2026-07-05T23:58:00Z"
+  },
+  {
+    "id": "4b5b752b-5b88-5cd5-b07c-31247e721769",
+    "productId": "a5645d16-41a7-573b-9fe9-57d72497e2d4",
+    "customerId": "5a493b72-be94-57f4-be4d-1acc60b379a6",
+    "orderItemId": "dfa1e259-3162-5598-af0b-c9569092cfa0",
+    "rating": 5,
+    "comment": "Potongannya pas, suka sekali.",
+    "status": "published",
+    "reply": null,
+    "repliedAt": null,
+    "createdAt": "2026-07-30T23:50:00Z",
+    "updatedAt": "2026-07-30T23:50:00Z"
+  },
+  {
+    "id": "fbf00ddc-05d0-5284-b672-318831359541",
+    "productId": "e84bdc17-44ad-5e4a-95a8-b9f056420ca6",
+    "customerId": "79f4f57f-ea56-5e16-b9ed-61f09b0c9a17",
+    "orderItemId": "9a32290e-f5a8-5cf2-87d2-18192252c5a4",
+    "rating": 3,
+    "comment": "Ukuran agak besar dari perkiraan.",
+    "status": "pending",
+    "reply": null,
+    "repliedAt": null,
+    "createdAt": "2026-08-12T11:37:00Z",
+    "updatedAt": "2026-08-12T11:37:00Z"
+  },
+  {
+    "id": "1d227a76-58cf-57ff-a668-a033c18acee8",
+    "productId": "e5a02f9a-d393-5240-b170-63c373cf0d86",
+    "customerId": "5c43d634-1d59-5c1e-abe1-a6166edbf23d",
+    "orderItemId": "3d135e72-6b05-554a-aac3-0fd26f492e9d",
+    "rating": 5,
+    "comment": "Pengiriman cepat dan packing aman.",
+    "status": "pending",
+    "reply": null,
+    "repliedAt": null,
+    "createdAt": "2026-08-31T05:31:00Z",
+    "updatedAt": "2026-08-31T05:31:00Z"
+  },
+  {
+    "id": "f6b8d88c-09e1-5eef-896f-4f921ec47df1",
+    "productId": "eb17ea25-eb3c-5102-91a3-77d31dcae09a",
+    "customerId": "c69773f5-f3e8-5494-8043-e47265adf870",
+    "orderItemId": "fb06dc77-57ed-544e-9a94-f36e46dc51df",
+    "rating": 4,
+    "comment": "Kualitas sepadan dengan harganya.",
+    "status": "pending",
+    "reply": null,
+    "repliedAt": null,
+    "createdAt": "2026-09-18T23:25:00Z",
+    "updatedAt": "2026-09-18T23:25:00Z"
+  }
+]

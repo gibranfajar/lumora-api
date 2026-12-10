@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/staffUsers.schema.json",
+  "title": "StaffUser",
+  "description": "Akun staf backoffice, terpisah dari akun pelanggan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "email",
+    "name",
+    "roleId",
+    "isActive",
+    "lastLoginAt",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Huruf kecil, unik"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nama"
+    },
+    "roleId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Role"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Boleh login"
+    },
+    "lastLoginAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Login terakhir"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "staff_users",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "email"
+    ]
+  ],
+  "x-references": {
+    "roleId": "staffRoles"
+  }
+}

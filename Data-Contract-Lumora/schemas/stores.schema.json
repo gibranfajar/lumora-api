@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/stores.schema.json",
+  "title": "Store",
+  "description": "Toko fisik.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "venue",
+    "address",
+    "phone",
+    "openingHours",
+    "image",
+    "sortOrder",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "name": {
+      "type": "string",
+      "description": "Kota/nama"
+    },
+    "venue": {
+      "type": "string",
+      "description": "Lokasi singkat"
+    },
+    "address": {
+      "type": "string",
+      "description": "Alamat"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Telepon"
+    },
+    "openingHours": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "days",
+          "open",
+          "close"
+        ],
+        "properties": {
+          "days": {
+            "enum": [
+              "weekdays",
+              "sunday"
+            ]
+          },
+          "open": {
+            "type": "string"
+          },
+          "close": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Jam buka"
+    },
+    "image": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Foto"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "Urutan"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Tampil"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "stores",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {}
+}

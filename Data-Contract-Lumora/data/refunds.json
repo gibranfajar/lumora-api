@@ -1,0 +1,28 @@
+[
+  {
+    "id": "8b31afef-b2b1-5341-b7d8-4da6026e41ef",
+    "orderId": "fcf56cd1-98f4-5344-ac29-cdc033a21277",
+    "paymentId": "76069305-7713-52b2-8183-ba98210568a2",
+    "returnRequestId": null,
+    "amount": 223100,
+    "destination": "original_payment",
+    "status": "paid",
+    "processedAt": "2026-08-18T04:47:00Z",
+    "processedById": "4346c338-ffc3-5da8-abfe-80182e13f17d",
+    "createdAt": "2026-08-18T03:47:00Z",
+    "updatedAt": "2026-08-18T03:47:00Z"
+  },
+  {
+    "id": "8f69c96b-b734-5a68-ab5e-09bceaab2c26",
+    "orderId": "d0f793f1-111b-5e94-8bb5-1d9c3e165dbb",
+    "paymentId": "0c41d610-4c3c-5f3d-bd0e-2b648c2d3863",
+    "returnRequestId": "77014652-9f95-5a8c-8cb4-a1ddbbca579e",
+    "amount": 718200,
+    "destination": "store_credit",
+    "status": "paid",
+    "processedAt": "2026-09-11T17:27:00Z",
+    "processedById": "4346c338-ffc3-5da8-abfe-80182e13f17d",
+    "createdAt": "2026-09-11T17:27:00Z",
+    "updatedAt": "2026-09-11T17:27:00Z"
+  }
+]

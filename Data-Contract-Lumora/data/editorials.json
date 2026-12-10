@@ -1,0 +1,152 @@
+[
+  {
+    "id": "4ceb23ee-d7f2-5322-9691-5febbdbb3438",
+    "type": "campaign",
+    "slug": "neon-hours",
+    "title": "Neon Hours",
+    "summary": {
+      "id": "Cerita singkat di balik kampanye ini.",
+      "en": "The short story behind this campaign."
+    },
+    "image": "campaigns/campaign-1.webp",
+    "publishedAt": "2026-09-01T03:00:00Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "bcb87618-9642-54f1-9def-d3be52315462",
+    "type": "campaign",
+    "slug": "rock-garden",
+    "title": "Rock Garden",
+    "summary": {
+      "id": "Cerita singkat di balik kampanye ini.",
+      "en": "The short story behind this campaign."
+    },
+    "image": "campaigns/campaign-2.webp",
+    "publishedAt": "2026-09-15T03:00:00Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "88999760-fb4b-52ef-b236-fa6dfb1e620e",
+    "type": "campaign",
+    "slug": "forest-floor",
+    "title": "Forest Floor",
+    "summary": {
+      "id": "Cerita singkat di balik kampanye ini.",
+      "en": "The short story behind this campaign."
+    },
+    "image": "campaigns/campaign-3.webp",
+    "publishedAt": "2026-09-29T03:00:00Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "4571a5d8-25c4-54ef-9def-6b1431586d8c",
+    "type": "campaign",
+    "slug": "quiet-house",
+    "title": "Quiet House",
+    "summary": {
+      "id": "Cerita singkat di balik kampanye ini.",
+      "en": "The short story behind this campaign."
+    },
+    "image": "campaigns/campaign-4.webp",
+    "publishedAt": "2026-10-13T03:00:00Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "f2daa9f1-32e4-5a61-8e17-2cfb3ee71545",
+    "type": "lookbook",
+    "slug": "resort-overshirt",
+    "title": "Resort Overshirt",
+    "summary": {
+      "id": "Cerita singkat di balik koleksi ini.",
+      "en": "The short story behind this edit."
+    },
+    "image": "collections/collection-1.webp",
+    "publishedAt": "2026-08-01T03:00:00Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "a8f79876-cd83-5592-98ce-63f69baf1a43",
+    "type": "lookbook",
+    "slug": "embroidered-camp-shirt",
+    "title": "Embroidered Camp Shirt",
+    "summary": {
+      "id": "Cerita singkat di balik koleksi ini.",
+      "en": "The short story behind this edit."
+    },
+    "image": "collections/collection-2.webp",
+    "publishedAt": "2026-08-11T03:00:00Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "cea3b7b1-9403-5a89-b372-65e69dc739d3",
+    "type": "lookbook",
+    "slug": "olive-trench",
+    "title": "Olive Trench",
+    "summary": {
+      "id": "Cerita singkat di balik koleksi ini.",
+      "en": "The short story behind this edit."
+    },
+    "image": "collections/collection-3.webp",
+    "publishedAt": "2026-08-21T03:00:00Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "20815bdf-8e48-592d-9e5d-aaeb0994ff2b",
+    "type": "lookbook",
+    "slug": "cocoa-tie-dress",
+    "title": "Cocoa Tie Dress",
+    "summary": {
+      "id": "Cerita singkat di balik koleksi ini.",
+      "en": "The short story behind this edit."
+    },
+    "image": "collections/collection-4.webp",
+    "publishedAt": "2026-08-31T03:00:00Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "4ec82803-2e98-5f01-8774-0f4a41d47ebb",
+    "type": "lookbook",
+    "slug": "lounge-tee-set",
+    "title": "Lounge Tee Set",
+    "summary": {
+      "id": "Cerita singkat di balik koleksi ini.",
+      "en": "The short story behind this edit."
+    },
+    "image": "collections/collection-5.webp",
+    "publishedAt": "2026-09-10T03:00:00Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "27639e4a-628f-5450-8c22-9ef5c59f5c5d",
+    "type": "lookbook",
+    "slug": "cat-eye-shades",
+    "title": "Cat-Eye Shades",
+    "summary": {
+      "id": "Cerita singkat di balik koleksi ini.",
+      "en": "The short story behind this edit."
+    },
+    "image": "collections/collection-6.webp",
+    "publishedAt": "2026-09-20T03:00:00Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

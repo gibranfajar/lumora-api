@@ -1,0 +1,42 @@
+[
+  {
+    "productId": "af8975e2-2c29-554c-aebe-45265b5c3cc6",
+    "collectionId": "8b6088df-6a71-5f35-9119-ae67e05758a5",
+    "sortOrder": 1
+  },
+  {
+    "productId": "e84bdc17-44ad-5e4a-95a8-b9f056420ca6",
+    "collectionId": "a74d0728-b75a-5120-9060-ecb32c77517a",
+    "sortOrder": 2
+  },
+  {
+    "productId": "e5a02f9a-d393-5240-b170-63c373cf0d86",
+    "collectionId": "8b6088df-6a71-5f35-9119-ae67e05758a5",
+    "sortOrder": 3
+  },
+  {
+    "productId": "eb17ea25-eb3c-5102-91a3-77d31dcae09a",
+    "collectionId": "a74d0728-b75a-5120-9060-ecb32c77517a",
+    "sortOrder": 4
+  },
+  {
+    "productId": "0adb5a86-99dd-582d-a8b7-7a49ab288b49",
+    "collectionId": "8b6088df-6a71-5f35-9119-ae67e05758a5",
+    "sortOrder": 5
+  },
+  {
+    "productId": "f2810734-6d50-5175-921b-aeea7bc98e5a",
+    "collectionId": "a74d0728-b75a-5120-9060-ecb32c77517a",
+    "sortOrder": 6
+  },
+  {
+    "productId": "a5645d16-41a7-573b-9fe9-57d72497e2d4",
+    "collectionId": "8b6088df-6a71-5f35-9119-ae67e05758a5",
+    "sortOrder": 7
+  },
+  {
+    "productId": "024ac652-d30b-56cb-a324-c8bc98c41d6f",
+    "collectionId": "a74d0728-b75a-5120-9060-ecb32c77517a",
+    "sortOrder": 8
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "8b6088df-6a71-5f35-9119-ae67e05758a5",
+    "name": {
+      "id": "Everyday Uniform SS27",
+      "en": "Everyday Uniform SS27"
+    },
+    "slug": "ss27",
+    "description": {
+      "id": "Basic berbahan tebal untuk hari yang hangat.",
+      "en": "Heavyweight basics for warm days."
+    },
+    "image": "collections/collection-1.webp",
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "a74d0728-b75a-5120-9060-ecb32c77517a",
+    "name": {
+      "id": "Edisi Linen",
+      "en": "Linen Edit"
+    },
+    "slug": "linen",
+    "description": {
+      "id": "Siluet ringan dan sejuk.",
+      "en": "Light, cool silhouettes."
+    },
+    "image": "collections/collection-2.webp",
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

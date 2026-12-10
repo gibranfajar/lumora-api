@@ -1,0 +1,46 @@
+[
+  {
+    "id": "8a3f8944-adcf-52f8-b150-bd7035c7229f",
+    "code": "member",
+    "name": "Member",
+    "minSpend": 0,
+    "discountPercent": 0,
+    "freeShipping": false,
+    "sortOrder": 1,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "bef79d2e-dd25-5c51-9ae3-872a284e2433",
+    "code": "silver",
+    "name": "Silver",
+    "minSpend": 1000000,
+    "discountPercent": 5,
+    "freeShipping": false,
+    "sortOrder": 2,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "53ae406a-e36e-57b8-b74e-c6d97171ab45",
+    "code": "gold",
+    "name": "Gold",
+    "minSpend": 3000000,
+    "discountPercent": 10,
+    "freeShipping": false,
+    "sortOrder": 3,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "a67266ec-553a-5b8c-9f20-d473319159fb",
+    "code": "platinum",
+    "name": "Platinum",
+    "minSpend": 7000000,
+    "discountPercent": 10,
+    "freeShipping": true,
+    "sortOrder": 4,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

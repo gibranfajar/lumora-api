@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/faqs.schema.json",
+  "title": "Faq",
+  "description": "Pertanyaan umum.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "question",
+    "answer",
+    "sortOrder",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "question": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Pertanyaan"
+    },
+    "answer": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Jawaban"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "Urutan"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Tayang"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "faqs",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {}
+}

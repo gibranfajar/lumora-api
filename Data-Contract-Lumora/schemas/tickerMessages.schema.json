@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/tickerMessages.schema.json",
+  "title": "TickerMessage",
+  "description": "Teks berjalan di atas beranda.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "text",
+    "sortOrder",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "text": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Pesan"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "Urutan"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Aktif"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "ticker_messages",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {}
+}

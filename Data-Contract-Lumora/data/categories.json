@@ -1,0 +1,107 @@
+[
+  {
+    "id": "02c4c60a-95e8-5415-ba12-6ecb952c152e",
+    "parentId": null,
+    "name": {
+      "id": "Pria",
+      "en": "Men"
+    },
+    "slug": "men",
+    "description": null,
+    "image": "banners/menswear.webp",
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "0c1b9fa1-d629-562b-950b-b1265947ca3f",
+    "parentId": null,
+    "name": {
+      "id": "Wanita",
+      "en": "Women"
+    },
+    "slug": "women",
+    "description": null,
+    "image": "banners/womenswear.webp",
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "7c82b198-69db-51ff-8cf5-2c1bc538b2a0",
+    "parentId": "02c4c60a-95e8-5415-ba12-6ecb952c152e",
+    "name": {
+      "id": "Atasan Pria",
+      "en": "Men's Tops"
+    },
+    "slug": "top-men",
+    "description": null,
+    "image": null,
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "a42b12ef-fae6-5b19-b29d-104323f61248",
+    "parentId": "02c4c60a-95e8-5415-ba12-6ecb952c152e",
+    "name": {
+      "id": "Outerwear Pria",
+      "en": "Men's Outerwear"
+    },
+    "slug": "outer-men",
+    "description": null,
+    "image": null,
+    "sortOrder": 4,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "348e8ab2-b185-5a19-a19e-9d3131fee138",
+    "parentId": "0c1b9fa1-d629-562b-950b-b1265947ca3f",
+    "name": {
+      "id": "Atasan Wanita",
+      "en": "Women's Tops"
+    },
+    "slug": "top-women",
+    "description": null,
+    "image": null,
+    "sortOrder": 5,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "b027745a-89b3-5b8f-89b1-adc71b550e76",
+    "parentId": "0c1b9fa1-d629-562b-950b-b1265947ca3f",
+    "name": {
+      "id": "Outerwear Wanita",
+      "en": "Women's Outerwear"
+    },
+    "slug": "outer-women",
+    "description": null,
+    "image": null,
+    "sortOrder": 6,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "581684b0-6b18-54aa-8a77-c791f7141f65",
+    "parentId": "0c1b9fa1-d629-562b-950b-b1265947ca3f",
+    "name": {
+      "id": "Set Wanita",
+      "en": "Women's Sets"
+    },
+    "slug": "set-women",
+    "description": null,
+    "image": null,
+    "sortOrder": 7,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "customerId": "5c43d634-1d59-5c1e-abe1-a6166edbf23d",
+    "productId": "af8975e2-2c29-554c-aebe-45265b5c3cc6",
+    "createdAt": "2026-11-10T05:00:00Z"
+  },
+  {
+    "customerId": "5c43d634-1d59-5c1e-abe1-a6166edbf23d",
+    "productId": "0adb5a86-99dd-582d-a8b7-7a49ab288b49",
+    "createdAt": "2026-11-10T05:00:00Z"
+  },
+  {
+    "customerId": "d2350cb4-47db-5b9c-8505-01eaab7f85ef",
+    "productId": "e5a02f9a-d393-5240-b170-63c373cf0d86",
+    "createdAt": "2026-11-10T06:30:00Z"
+  },
+  {
+    "customerId": "5a493b72-be94-57f4-be4d-1acc60b379a6",
+    "productId": "f2810734-6d50-5175-921b-aeea7bc98e5a",
+    "createdAt": "2026-11-10T08:00:00Z"
+  },
+  {
+    "customerId": "3598d317-50fa-55ca-a075-88d6b46bf5c2",
+    "productId": "e84bdc17-44ad-5e4a-95a8-b9f056420ca6",
+    "createdAt": "2026-11-10T11:00:00Z"
+  },
+  {
+    "customerId": "4f1509d8-b9a3-5a72-a2a7-944b8f460f9b",
+    "productId": "a5645d16-41a7-573b-9fe9-57d72497e2d4",
+    "createdAt": "2026-11-10T12:30:00Z"
+  },
+  {
+    "customerId": "c69773f5-f3e8-5494-8043-e47265adf870",
+    "productId": "024ac652-d30b-56cb-a324-c8bc98c41d6f",
+    "createdAt": "2026-11-10T14:00:00Z"
+  },
+  {
+    "customerId": "782b23f1-943f-5785-8e90-564e7fde02f4",
+    "productId": "af8975e2-2c29-554c-aebe-45265b5c3cc6",
+    "createdAt": "2026-11-10T15:30:00Z"
+  },
+  {
+    "customerId": "8f227b6b-8d3e-5427-88a8-bbd14b13ca73",
+    "productId": "eb17ea25-eb3c-5102-91a3-77d31dcae09a",
+    "createdAt": "2026-11-10T18:30:00Z"
+  }
+]

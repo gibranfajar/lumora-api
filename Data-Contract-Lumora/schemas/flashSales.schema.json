@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/flashSales.schema.json",
+  "title": "FlashSale",
+  "description": "Diskon terjadwal per produk. Diskon efektif = yang terbesar antara discountPercent produk dan flash sale aktif.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "productId",
+    "discountPercent",
+    "stockLimit",
+    "startsAt",
+    "endsAt",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "name": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Nama"
+    },
+    "productId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Produk"
+    },
+    "discountPercent": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Diskon"
+    },
+    "stockLimit": {
+      "type": "integer",
+      "description": "Batas unit yang dijual dengan harga ini"
+    },
+    "startsAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Mulai"
+    },
+    "endsAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Selesai"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Aktif"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "flash_sales",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "productId": "products"
+  }
+}

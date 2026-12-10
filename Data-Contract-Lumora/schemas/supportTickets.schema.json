@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/supportTickets.schema.json",
+  "title": "SupportTicket",
+  "description": "Tiket bantuan pelanggan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "ticketNumber",
+    "customerId",
+    "orderId",
+    "subject",
+    "message",
+    "priority",
+    "status",
+    "reply",
+    "assignedToId",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "ticketNumber": {
+      "type": "string",
+      "description": "Mis. TK-1001"
+    },
+    "customerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pelanggan"
+    },
+    "orderId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Pesanan terkait"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Subjek"
+    },
+    "message": {
+      "type": "string",
+      "description": "Pesan"
+    },
+    "priority": {
+      "enum": [
+        "low",
+        "normal",
+        "high"
+      ],
+      "description": "Prioritas"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in_progress",
+        "closed"
+      ],
+      "description": "Status"
+    },
+    "reply": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Balasan"
+    },
+    "assignedToId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Ditangani oleh"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "support_tickets",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "ticketNumber"
+    ]
+  ],
+  "x-references": {
+    "customerId": "customers",
+    "orderId": "orders",
+    "assignedToId": "staffUsers"
+  }
+}

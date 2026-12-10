@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/auditLogs.schema.json",
+  "title": "AuditLog",
+  "description": "Jejak aktivitas staf. Hanya ditambah.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "actorId",
+    "action",
+    "entity",
+    "entityId",
+    "summary",
+    "metadata",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "actorId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "Staf; kosong untuk sistem"
+    },
+    "action": {
+      "type": "string",
+      "description": "create, update, delete, login, ..."
+    },
+    "entity": {
+      "type": "string",
+      "description": "Nama tabel"
+    },
+    "entityId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "ID baris"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Ringkasan"
+    },
+    "metadata": {
+      "description": "Data sebelum dan sesudah"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "en"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "audit_logs",
+  "x-primaryKey": ["id"],
+  "x-unique": [],
+  "x-references": {
+    "actorId": "staffUsers"
+  }
+}

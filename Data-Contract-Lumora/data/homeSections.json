@@ -1,0 +1,83 @@
+[
+  {
+    "id": "e89eba5a-638d-5eb6-a1de-2901a1b9e058",
+    "code": "hero",
+    "title": "hero",
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "bda85d04-abaf-5a3b-bc62-e7cfec6ae3d4",
+    "code": "ticker",
+    "title": "ticker",
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "b759602a-38bf-5ce1-891d-a5e9d01aacf6",
+    "code": "featured",
+    "title": "featured",
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "865920de-36ba-5166-9449-1535a9779de0",
+    "code": "journal",
+    "title": "journal",
+    "sortOrder": 4,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "11c2162e-134b-52b7-82ca-933504398bf8",
+    "code": "departments",
+    "title": "departments",
+    "sortOrder": 5,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "f4f8361a-38c1-50ec-98fb-50bde4b1f764",
+    "code": "lookbook",
+    "title": "lookbook",
+    "sortOrder": 6,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "c7f2db8e-febd-5e64-9cc3-876d6f7992d0",
+    "code": "quote",
+    "title": "quote",
+    "sortOrder": 7,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "253b6824-8b61-52a7-8079-3f55a483ce88",
+    "code": "stores",
+    "title": "stores",
+    "sortOrder": 8,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "12e8cafe-6f2b-52e2-82f5-d6f1601dcda9",
+    "code": "join",
+    "title": "join",
+    "sortOrder": 9,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

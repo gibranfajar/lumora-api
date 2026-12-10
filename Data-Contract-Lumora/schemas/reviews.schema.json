@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/reviews.schema.json",
+  "title": "Review",
+  "description": "Ulasan produk, hanya dari pembeli (orderItemId wajib untuk ulasan asli). Tayang setelah dimoderasi.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "productId",
+    "customerId",
+    "orderItemId",
+    "rating",
+    "comment",
+    "status",
+    "reply",
+    "repliedAt",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "productId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Produk"
+    },
+    "customerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Penulis"
+    },
+    "orderItemId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Barang yang dibeli"
+    },
+    "rating": {
+      "type": "integer",
+      "description": "1 sampai 5"
+    },
+    "comment": {
+      "type": "string",
+      "description": "Isi"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "published",
+        "hidden"
+      ],
+      "description": "Moderasi"
+    },
+    "reply": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Balasan toko"
+    },
+    "repliedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Waktu balasan"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "reviews",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "productId": "products",
+    "customerId": "customers",
+    "orderItemId": "orderItems"
+  }
+}

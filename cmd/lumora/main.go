@@ -1,0 +1,162 @@
+// Perintah lumora: migrate, seed, dan serve.
+package main
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+	"time"
+
+	"lumora/internal/api"
+	"lumora/internal/auth"
+	"lumora/internal/database"
+	"lumora/internal/midtrans"
+)
+
+// loadDotEnv membaca .env bila ada; variabel lingkungan yang sudah diset tidak ditimpa.
+func loadDotEnv() {
+	f, err := os.Open(".env")
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	for sc := bufio.NewScanner(f); sc.Scan(); {
+		k, v, ok := strings.Cut(strings.TrimSpace(sc.Text()), "=")
+		if _, set := os.LookupEnv(k); ok && !set && !strings.HasPrefix(k, "#") {
+			os.Setenv(k, v)
+		}
+	}
+}
+
+func env(key string, minLen int) (string, error) {
+	v := os.Getenv(key)
+	if len(v) < minLen {
+		return "", fmt.Errorf("%s wajib diisi (minimal %d karakter); lihat .env.example", key, minLen)
+	}
+	return v, nil
+}
+
+func midtransFromEnv() (*midtrans.Client, error) {
+	key := strings.TrimSpace(os.Getenv("MIDTRANS_SERVER_KEY"))
+	if key == "" {
+		return nil, nil
+	}
+	production := false
+	switch v := os.Getenv("MIDTRANS_IS_PRODUCTION"); v {
+	case "true":
+		production = true
+	case "", "false":
+	default:
+		return nil, fmt.Errorf("MIDTRANS_IS_PRODUCTION harus true atau false, bukan %q", v)
+	}
+	c := midtrans.New(key, production)
+	c.NotificationURL = os.Getenv("MIDTRANS_NOTIFICATION_URL")
+	c.FinishURL = os.Getenv("MIDTRANS_FINISH_URL")
+	return c, nil
+}
+
+func run(ctx context.Context, command string) error {
+	url, err := env("DATABASE_URL", 1)
+	if err != nil {
+		return err
+	}
+	pool, err := database.Open(ctx, url)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+
+	switch command {
+	case "migrate":
+		if err := database.Migrate(ctx, pool); err != nil {
+			return err
+		}
+		fmt.Println("migrasi selesai")
+		return nil
+	case "seed":
+		password, err := env("SEED_PASSWORD", 8)
+		if err != nil {
+			return err
+		}
+		hash, err := auth.HashPassword(password)
+		if err != nil {
+			return err
+		}
+		n, err := database.Seed(ctx, pool, hash)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("%d baris data contoh dimuat; semua akun contoh memakai SEED_PASSWORD\n", n)
+		return nil
+	case "serve":
+		jwt, err := env("JWT_SECRET", 32)
+		if err != nil {
+			return err
+		}
+		// Tanpa MIDTRANS_SERVER_KEY, server memakai simulator pembayaran.
+		var webhook string
+		gateway, err := midtransFromEnv()
+		if err != nil {
+			return err
+		}
+		if gateway == nil {
+			if webhook, err = env("PAYMENT_WEBHOOK_SECRET", 32); err != nil {
+				return err
+			}
+			slog.Warn("MIDTRANS_SERVER_KEY kosong: pembayaran dalam mode simulasi")
+		}
+		var origins []string
+		for _, o := range strings.Split(os.Getenv("CORS_ORIGINS"), ",") {
+			if o = strings.TrimSpace(o); o != "" {
+				origins = append(origins, o)
+			}
+		}
+		mediaDir := os.Getenv("MEDIA_DIR")
+		if mediaDir == "" {
+			mediaDir = "media"
+		}
+		server, err := api.New(ctx, pool, api.Config{JWTSecret: []byte(jwt), WebhookSecret: []byte(webhook), CORSOrigins: origins, Midtrans: gateway, MediaDir: mediaDir, TrustProxy: os.Getenv("TRUST_PROXY") == "true"})
+		if err != nil {
+			return err
+		}
+		addr := os.Getenv("HTTP_ADDR")
+		if addr == "" {
+			addr = "127.0.0.1:8080"
+		}
+		httpServer := &http.Server{Addr: addr, Handler: server, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: time.Minute}
+		go server.RunJobs(ctx)
+		go func() {
+			<-ctx.Done()
+			shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			_ = httpServer.Shutdown(shutdown)
+		}()
+		slog.Info("server berjalan", "alamat", "http://"+addr)
+		if err := httpServer.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+			return err
+		}
+		return nil
+	}
+	return fmt.Errorf("perintah tidak dikenal %q (migrate, seed, serve)", command)
+}
+
+func main() {
+	loadDotEnv()
+	command := "serve"
+	if len(os.Args) > 1 {
+		command = os.Args[1]
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := run(ctx, command); err != nil {
+		fmt.Fprintln(os.Stderr, "galat:", err)
+		os.Exit(1)
+	}
+}

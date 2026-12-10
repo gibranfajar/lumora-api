@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/products.schema.json",
+  "title": "Product",
+  "description": "Produk. Stok tidak di sini, melainkan per ukuran di productVariants.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "sku",
+    "slug",
+    "name",
+    "categoryId",
+    "color",
+    "description",
+    "price",
+    "discountPercent",
+    "cost",
+    "weightGram",
+    "imagePrimary",
+    "imageHover",
+    "isFeatured",
+    "status",
+    "seoTitle",
+    "seoDescription",
+    "deletedAt",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "sku": {
+      "type": "string",
+      "description": "Kode produk (induk dari SKU varian)"
+    },
+    "slug": {
+      "type": "string",
+      "description": "Bagian URL"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nama produk (tidak diterjemahkan)"
+    },
+    "categoryId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kategori paling spesifik (subkategori)"
+    },
+    "color": {
+      "type": "string",
+      "description": "Nama warna"
+    },
+    "description": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Deskripsi dua bahasa"
+    },
+    "price": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Harga normal sebelum diskon"
+    },
+    "discountPercent": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Diskon produk, 0 sampai 100"
+    },
+    "cost": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Modal/HPP, hanya untuk backoffice"
+    },
+    "weightGram": {
+      "type": "integer",
+      "description": "Berat per unit, gram, dasar ongkir"
+    },
+    "imagePrimary": {
+      "type": "string",
+      "description": "Foto utama"
+    },
+    "imageHover": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Foto detail/hover"
+    },
+    "isFeatured": {
+      "type": "boolean",
+      "description": "Tampil di bagian Pilihan Kami"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "active",
+        "archived"
+      ],
+      "description": "Hanya active yang tampil di toko"
+    },
+    "seoTitle": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Judul halaman"
+    },
+    "seoDescription": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Deskripsi meta"
+    },
+    "deletedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Hapus lunak"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "products",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "sku"
+    ],
+    [
+      "slug"
+    ]
+  ],
+  "x-references": {
+    "categoryId": "categories"
+  }
+}

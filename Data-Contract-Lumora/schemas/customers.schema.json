@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/customers.schema.json",
+  "title": "Customer",
+  "description": "Akun pelanggan. Dipakai bersama oleh web dan app.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "email",
+    "firstName",
+    "lastName",
+    "phone",
+    "birthDate",
+    "tierId",
+    "storeCreditBalance",
+    "marketingOptIn",
+    "isActive",
+    "lastLoginAt",
+    "deletedAt",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Huruf kecil, unik"
+    },
+    "firstName": {
+      "type": "string",
+      "description": "Nama depan"
+    },
+    "lastName": {
+      "type": "string",
+      "description": "Nama belakang"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Nomor ponsel"
+    },
+    "birthDate": {
+      "type": ["string", "null"],
+      "format": "date",
+      "description": "Tanggal lahir; usia minimal 18 tahun"
+    },
+    "tierId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Level saat ini (hasil hitung, disimpan sebagai cache)"
+    },
+    "storeCreditBalance": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Saldo kredit toko; harus sama dengan jumlah storeCreditTransactions"
+    },
+    "marketingOptIn": {
+      "type": "boolean",
+      "description": "Setuju menerima promosi"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Akun aktif"
+    },
+    "lastLoginAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Login terakhir"
+    },
+    "deletedAt": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Hapus lunak"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "en"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "customers",
+  "x-primaryKey": ["id"],
+  "x-unique": [["email"]],
+  "x-references": {
+    "tierId": "memberTiers"
+  }
+}

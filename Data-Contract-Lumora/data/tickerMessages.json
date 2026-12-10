@@ -1,0 +1,57 @@
+[
+  {
+    "id": "871829b3-645f-5629-b7cc-12af8ce79137",
+    "text": {
+      "id": "Gratis ongkir di atas Rp 600.000",
+      "en": "Free shipping over Rp 600,000"
+    },
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "5379daa1-d2fa-5645-9ee4-02462bac2cc4",
+    "text": {
+      "id": "Rilis baru tiap Jumat",
+      "en": "New releases every Friday"
+    },
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "0366e893-4107-5c87-aca4-f3c3efb7871a",
+    "text": {
+      "id": "Dijahit di Indonesia",
+      "en": "Tailored in Indonesia"
+    },
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "992c1586-ffb6-595b-acaf-15c9d263c5d0",
+    "text": {
+      "id": "Retur 14 hari",
+      "en": "14-day returns"
+    },
+    "sortOrder": 4,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "2fe9b5bc-5956-5be4-986a-b680f7c06e02",
+    "text": {
+      "id": "Katun tebal yang awet",
+      "en": "Durable heavyweight cotton"
+    },
+    "sortOrder": 5,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

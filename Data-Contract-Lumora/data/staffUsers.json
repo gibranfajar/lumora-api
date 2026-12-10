@@ -1,0 +1,42 @@
+[
+  {
+    "id": "6d86bfa0-bc1e-5274-b798-76fca9070465",
+    "email": "superadmin@example.com",
+    "name": "Super Admin",
+    "roleId": "c7448eb4-c7b8-5646-a1c1-5951c78e4229",
+    "isActive": true,
+    "lastLoginAt": "2026-12-08T01:10:00Z",
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "b4ec7efc-f520-5edf-9063-1c821b9ee83e",
+    "email": "manager@example.com",
+    "name": "Manager Toko",
+    "roleId": "12c4415d-89da-563b-b820-d8974b2a6372",
+    "isActive": true,
+    "lastLoginAt": "2026-12-08T01:10:00Z",
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "81fca8c8-24f7-5e23-9718-9f1ae9e9814c",
+    "email": "warehouse@example.com",
+    "name": "Staf Gudang",
+    "roleId": "a48f05ac-6ff4-5552-b576-d8046491c0be",
+    "isActive": true,
+    "lastLoginAt": "2026-12-08T01:10:00Z",
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "4346c338-ffc3-5da8-abfe-80182e13f17d",
+    "email": "cs@example.com",
+    "name": "Staf CS",
+    "roleId": "74335104-f98e-5349-8564-96ae57a208bc",
+    "isActive": true,
+    "lastLoginAt": "2026-12-08T01:10:00Z",
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

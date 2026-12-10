@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/paymentMethods.schema.json",
+  "title": "PaymentMethod",
+  "description": "Metode pembayaran yang dibuka di checkout.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "code",
+    "name",
+    "isActive",
+    "sortOrder",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "code": {
+      "enum": [
+        "card",
+        "virtual_account",
+        "qris",
+        "ewallet"
+      ],
+      "description": "Kode metode"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nama tampil"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Dibuka di checkout"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "Urutan"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "payment_methods",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "code"
+    ]
+  ],
+  "x-references": {}
+}

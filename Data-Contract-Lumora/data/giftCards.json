@@ -1,0 +1,13 @@
+[
+  {
+    "id": "9c71e957-f051-5f63-ae3d-1650c3509ece",
+    "code": "LMG-CONTOH-0001",
+    "initialAmount": 500000,
+    "balance": 250000,
+    "recipientEmail": "ayu.contoh@example.com",
+    "expiresAt": "2027-06-30T16:59:59Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

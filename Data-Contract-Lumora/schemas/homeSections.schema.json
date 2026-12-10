@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/homeSections.schema.json",
+  "title": "HomeSection",
+  "description": "Susunan bagian beranda: bisa diurutkan dan dimatikan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "code",
+    "title",
+    "sortOrder",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "code": {
+      "type": "string",
+      "description": "hero, ticker, featured, journal, departments, lookbook, quote, stores, join"
+    },
+    "title": {
+      "type": "string",
+      "description": "Nama internal"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "Urutan"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Tampil"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "home_sections",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "code"
+    ]
+  ],
+  "x-references": {}
+}

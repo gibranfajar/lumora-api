@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/returnRequests.schema.json",
+  "title": "ReturnRequest",
+  "description": "Permintaan retur/tukar. Diajukan maksimal 14 hari setelah barang diterima; barang diskon tidak dapat diretur.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "orderId",
+    "reason",
+    "resolution",
+    "status",
+    "decidedById",
+    "decidedAt",
+    "note",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "orderId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pesanan"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Alasan"
+    },
+    "resolution": {
+      "enum": [
+        "refund",
+        "store_credit",
+        "exchange"
+      ],
+      "description": "Penyelesaian yang diminta/disetujui"
+    },
+    "status": {
+      "enum": [
+        "requested",
+        "approved",
+        "rejected",
+        "received",
+        "completed"
+      ],
+      "description": "Status"
+    },
+    "decidedById": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Staf pemutus"
+    },
+    "decidedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Waktu putus"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Catatan staf"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "return_requests",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "orderId": "orders",
+    "decidedById": "staffUsers"
+  }
+}

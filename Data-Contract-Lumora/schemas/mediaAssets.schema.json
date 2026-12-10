@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/mediaAssets.schema.json",
+  "title": "MediaAsset",
+  "description": "Pustaka media. Berkas disimpan di penyimpanan objek; tabel ini mencatat path-nya. Kolom gambar di tabel lain berisi path ini.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "path",
+    "name",
+    "mimeType",
+    "width",
+    "height",
+    "sizeBytes",
+    "altText",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "path": {
+      "type": "string",
+      "description": "Path unik di penyimpanan"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nama berkas"
+    },
+    "mimeType": {
+      "type": "string",
+      "description": "Jenis berkas"
+    },
+    "width": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Lebar px"
+    },
+    "height": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Tinggi px"
+    },
+    "sizeBytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Ukuran"
+    },
+    "altText": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/localizedText"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Teks alternatif"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "media_assets",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "path"
+    ]
+  ],
+  "x-references": {}
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "ea66b8dc-4011-5e6d-b073-55c88a54bdd0",
+    "supportEmail": "support@lumora.co.id",
+    "phone": "+62 21 5798 4567",
+    "whatsapp": "628123456789",
+    "address": "SCBD Lot 8, District 8 Tower B – 10th Floor, Unit 1007, Jl. Jend. Sudirman Kav. 52-53, 12190 Jakarta, Indonesia",
+    "freeShippingThreshold": 600000,
+    "paymentDeadlineHours": 24,
+    "cancelWindowHours": 24,
+    "returnWindowDays": 14,
+    "storeCreditValidMonths": 6,
+    "minAge": 18,
+    "lowStockThreshold": 4,
+    "maintenanceMode": false,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

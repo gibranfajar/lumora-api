@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/refunds.schema.json",
+  "title": "Refund",
+  "description": "Pengembalian dana ke metode asal atau kredit toko.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "orderId",
+    "paymentId",
+    "returnRequestId",
+    "amount",
+    "destination",
+    "status",
+    "processedAt",
+    "processedById",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "orderId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pesanan"
+    },
+    "paymentId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Pembayaran asal"
+    },
+    "returnRequestId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Retur terkait; kosong untuk pembatalan"
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Jumlah"
+    },
+    "destination": {
+      "enum": [
+        "original_payment",
+        "store_credit"
+      ],
+      "description": "Tujuan"
+    },
+    "status": {
+      "enum": [
+        "requested",
+        "paid",
+        "failed"
+      ],
+      "description": "Status"
+    },
+    "processedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Waktu diproses"
+    },
+    "processedById": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Staf pemroses"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "refunds",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "orderId": "orders",
+    "paymentId": "payments",
+    "returnRequestId": "returnRequests",
+    "processedById": "staffUsers"
+  }
+}

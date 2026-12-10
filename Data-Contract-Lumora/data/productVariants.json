@@ -1,0 +1,312 @@
+[
+  {
+    "id": "3c55528a-ef18-5f49-9582-3791f6008a6a",
+    "productId": "af8975e2-2c29-554c-aebe-45265b5c3cc6",
+    "size": "S",
+    "sku": "SP25BFAB019140L-S",
+    "stockOnHand": 46,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "6207579d-4cb2-5801-b9d2-ff99aaf9c5b3",
+    "productId": "af8975e2-2c29-554c-aebe-45265b5c3cc6",
+    "size": "M",
+    "sku": "SP25BFAB019140L-M",
+    "stockOnHand": 28,
+    "stockReserved": 1,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "fc99b56b-134f-5e97-b92f-354d742a9aad",
+    "productId": "af8975e2-2c29-554c-aebe-45265b5c3cc6",
+    "size": "L",
+    "sku": "SP25BFAB019140L-L",
+    "stockOnHand": 60,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "58111591-604b-599b-a770-e19f9adb74ed",
+    "productId": "af8975e2-2c29-554c-aebe-45265b5c3cc6",
+    "size": "XL",
+    "sku": "SP25BFAB019140L-XL",
+    "stockOnHand": 2,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "0b9eb37a-984f-51a9-aede-a38d2469916e",
+    "productId": "e84bdc17-44ad-5e4a-95a8-b9f056420ca6",
+    "size": "S",
+    "sku": "SP25BFAB019141L-S",
+    "stockOnHand": 48,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "9507b5ac-7515-599f-b583-8048e410904e",
+    "productId": "e84bdc17-44ad-5e4a-95a8-b9f056420ca6",
+    "size": "M",
+    "sku": "SP25BFAB019141L-M",
+    "stockOnHand": 41,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "7d1d4876-3ea5-52f4-b0be-bf3fefc80401",
+    "productId": "e84bdc17-44ad-5e4a-95a8-b9f056420ca6",
+    "size": "L",
+    "sku": "SP25BFAB019141L-L",
+    "stockOnHand": 46,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "c3704dae-fe5f-5532-8517-e884e2c3aad8",
+    "productId": "e84bdc17-44ad-5e4a-95a8-b9f056420ca6",
+    "size": "XL",
+    "sku": "SP25BFAB019141L-XL",
+    "stockOnHand": 35,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "60b36c92-cca5-50f0-a8a5-078a658b549e",
+    "productId": "e5a02f9a-d393-5240-b170-63c373cf0d86",
+    "size": "S",
+    "sku": "SP25BFAB019142L-S",
+    "stockOnHand": 62,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "6d74e2f6-c842-5352-a688-c218ea0bc85a",
+    "productId": "e5a02f9a-d393-5240-b170-63c373cf0d86",
+    "size": "M",
+    "sku": "SP25BFAB019142L-M",
+    "stockOnHand": 28,
+    "stockReserved": 1,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "da1576ca-4b89-55bd-abad-1fbd10d024ce",
+    "productId": "e5a02f9a-d393-5240-b170-63c373cf0d86",
+    "size": "L",
+    "sku": "SP25BFAB019142L-L",
+    "stockOnHand": 56,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "4e4b19a2-55c0-5111-a199-7fe05699b10e",
+    "productId": "e5a02f9a-d393-5240-b170-63c373cf0d86",
+    "size": "XL",
+    "sku": "SP25BFAB019142L-XL",
+    "stockOnHand": 38,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "1212983d-f3b5-51c2-8372-2b4a3f2c29a1",
+    "productId": "eb17ea25-eb3c-5102-91a3-77d31dcae09a",
+    "size": "S",
+    "sku": "SP25BFAB019143L-S",
+    "stockOnHand": 46,
+    "stockReserved": 1,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "1cce438a-60b1-5284-bc2d-fe5e825fe4c6",
+    "productId": "eb17ea25-eb3c-5102-91a3-77d31dcae09a",
+    "size": "M",
+    "sku": "SP25BFAB019143L-M",
+    "stockOnHand": 37,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "fd4eb672-f582-5045-b5e5-cc251d905e8e",
+    "productId": "eb17ea25-eb3c-5102-91a3-77d31dcae09a",
+    "size": "L",
+    "sku": "SP25BFAB019143L-L",
+    "stockOnHand": 62,
+    "stockReserved": 1,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "cab3064b-7432-51f9-9b66-f88a6562042e",
+    "productId": "eb17ea25-eb3c-5102-91a3-77d31dcae09a",
+    "size": "XL",
+    "sku": "SP25BFAB019143L-XL",
+    "stockOnHand": 31,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "db2ad89c-7825-5d5d-82b2-1daca6060914",
+    "productId": "0adb5a86-99dd-582d-a8b7-7a49ab288b49",
+    "size": "XS",
+    "sku": "SP25BFAB019144L-XS",
+    "stockOnHand": 36,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "41ce5e91-63d6-5a18-988d-986af6c3a351",
+    "productId": "0adb5a86-99dd-582d-a8b7-7a49ab288b49",
+    "size": "S",
+    "sku": "SP25BFAB019144L-S",
+    "stockOnHand": 40,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "953454d9-887c-5a20-a9db-cd8bb11836cd",
+    "productId": "0adb5a86-99dd-582d-a8b7-7a49ab288b49",
+    "size": "M",
+    "sku": "SP25BFAB019144L-M",
+    "stockOnHand": 52,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "1e94ecce-1134-5ee4-934f-475e7272ef38",
+    "productId": "0adb5a86-99dd-582d-a8b7-7a49ab288b49",
+    "size": "L",
+    "sku": "SP25BFAB019144L-L",
+    "stockOnHand": 38,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "5bc44780-49a2-53e5-9294-f9b83374445a",
+    "productId": "f2810734-6d50-5175-921b-aeea7bc98e5a",
+    "size": "XS",
+    "sku": "SP25BFAB019145L-XS",
+    "stockOnHand": 41,
+    "stockReserved": 1,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "225476ea-f0bb-54ee-91ae-8c784ca7c44c",
+    "productId": "f2810734-6d50-5175-921b-aeea7bc98e5a",
+    "size": "S",
+    "sku": "SP25BFAB019145L-S",
+    "stockOnHand": 33,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "3878cfb3-d76a-52dc-b94e-885f520a224a",
+    "productId": "f2810734-6d50-5175-921b-aeea7bc98e5a",
+    "size": "M",
+    "sku": "SP25BFAB019145L-M",
+    "stockOnHand": 58,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "52b86ddb-5f8a-55d0-96c5-4db3744e73f1",
+    "productId": "f2810734-6d50-5175-921b-aeea7bc98e5a",
+    "size": "L",
+    "sku": "SP25BFAB019145L-L",
+    "stockOnHand": 27,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "e2be20c2-8220-541b-8d68-83254d9086c7",
+    "productId": "a5645d16-41a7-573b-9fe9-57d72497e2d4",
+    "size": "S",
+    "sku": "SP25BFAB019146L-S",
+    "stockOnHand": 53,
+    "stockReserved": 1,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "1c7dd759-1f06-5ef4-b229-c23a58f073d0",
+    "productId": "a5645d16-41a7-573b-9fe9-57d72497e2d4",
+    "size": "M",
+    "sku": "SP25BFAB019146L-M",
+    "stockOnHand": 35,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "a3dfa233-73b8-5143-915c-b555e735ad6c",
+    "productId": "a5645d16-41a7-573b-9fe9-57d72497e2d4",
+    "size": "L",
+    "sku": "SP25BFAB019146L-L",
+    "stockOnHand": 47,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "8a6a57a6-e608-55c7-a5c8-44c4c82a8de6",
+    "productId": "024ac652-d30b-56cb-a324-c8bc98c41d6f",
+    "size": "XS",
+    "sku": "SP25BFAB019147L-XS",
+    "stockOnHand": 33,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "44061fcb-e555-56a1-942e-e158d39f7818",
+    "productId": "024ac652-d30b-56cb-a324-c8bc98c41d6f",
+    "size": "S",
+    "sku": "SP25BFAB019147L-S",
+    "stockOnHand": 62,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "27670b73-b6da-56d4-9dcd-f7ca3d0d93cb",
+    "productId": "024ac652-d30b-56cb-a324-c8bc98c41d6f",
+    "size": "M",
+    "sku": "SP25BFAB019147L-M",
+    "stockOnHand": 24,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "034dfc85-c0ad-5f75-ada0-3a19698f258b",
+    "productId": "024ac652-d30b-56cb-a324-c8bc98c41d6f",
+    "size": "L",
+    "sku": "SP25BFAB019147L-L",
+    "stockOnHand": 56,
+    "stockReserved": 0,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-12-08T10:00:00Z"
+  }
+]

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/productVariants.schema.json",
+  "title": "ProductVariant",
+  "description": "Satu ukuran dari satu produk. Stok tersedia = stockOnHand - stockReserved.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "productId",
+    "size",
+    "sku",
+    "stockOnHand",
+    "stockReserved",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "productId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Produk"
+    },
+    "size": {
+      "enum": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Ukuran"
+    },
+    "sku": {
+      "type": "string",
+      "description": "SKU varian: SKU produk + ukuran"
+    },
+    "stockOnHand": {
+      "type": "integer",
+      "description": "Fisik di gudang, termasuk yang sedang ditahan untuk pesanan belum bayar"
+    },
+    "stockReserved": {
+      "type": "integer",
+      "description": "Ditahan untuk pesanan yang belum dibayar"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "product_variants",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "productId",
+      "size"
+    ],
+    [
+      "sku"
+    ]
+  ],
+  "x-references": {
+    "productId": "products"
+  }
+}

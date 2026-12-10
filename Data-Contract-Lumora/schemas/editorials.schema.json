@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/editorials.schema.json",
+  "title": "Editorial",
+  "description": "Konten editorial: campaign dan lookbook.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "slug",
+    "title",
+    "summary",
+    "image",
+    "publishedAt",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "type": {
+      "enum": ["campaign", "lookbook"],
+      "description": "Jenis"
+    },
+    "slug": {
+      "type": "string",
+      "description": "Bagian URL"
+    },
+    "title": {
+      "type": "string",
+      "description": "Judul"
+    },
+    "summary": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Ringkasan"
+    },
+    "image": {
+      "type": "string",
+      "description": "Gambar"
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Tanggal terbit"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Tayang"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "en"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "editorials",
+  "x-primaryKey": ["id"],
+  "x-unique": [["slug"]],
+  "x-references": {}
+}

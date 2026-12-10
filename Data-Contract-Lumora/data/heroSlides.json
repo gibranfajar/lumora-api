@@ -1,0 +1,90 @@
+[
+  {
+    "id": "c46d6cce-46c8-5572-b5e7-720d4c081876",
+    "productId": "af8975e2-2c29-554c-aebe-45265b5c3cc6",
+    "modelImage": "models/model-1.webp",
+    "tint": "#e4e3e0",
+    "channel": "all",
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "273f2b58-a4a3-59b8-ac7e-c069a77b9ef7",
+    "productId": "e84bdc17-44ad-5e4a-95a8-b9f056420ca6",
+    "modelImage": "models/model-2.webp",
+    "tint": "#ebe0cd",
+    "channel": "all",
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "54d9616f-7a81-5627-b89e-ceb6709a1bec",
+    "productId": "e5a02f9a-d393-5240-b170-63c373cf0d86",
+    "modelImage": "models/model-3.webp",
+    "tint": "#e7dff0",
+    "channel": "all",
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "af4d7c72-84d6-5983-be4f-85d3cfef5e4c",
+    "productId": "eb17ea25-eb3c-5102-91a3-77d31dcae09a",
+    "modelImage": "models/model-4.webp",
+    "tint": "#e0e6e3",
+    "channel": "all",
+    "sortOrder": 4,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "e485eb9b-bb37-53f6-9cfc-a8da101aea93",
+    "productId": "0adb5a86-99dd-582d-a8b7-7a49ab288b49",
+    "modelImage": "models/model-5.webp",
+    "tint": "#d9e4ef",
+    "channel": "all",
+    "sortOrder": 5,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "0acff9fa-1679-5e49-b098-36909492bf80",
+    "productId": "f2810734-6d50-5175-921b-aeea7bc98e5a",
+    "modelImage": "models/model-6.webp",
+    "tint": "#efe4c8",
+    "channel": "all",
+    "sortOrder": 6,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "2f4ec2c9-37f4-5324-aea4-9ad6e0acc3bb",
+    "productId": "a5645d16-41a7-573b-9fe9-57d72497e2d4",
+    "modelImage": "models/model-7.webp",
+    "tint": "#e6e0d7",
+    "channel": "all",
+    "sortOrder": 7,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "0b1f163e-e823-500e-bbf2-41fa9e124f3b",
+    "productId": "024ac652-d30b-56cb-a324-c8bc98c41d6f",
+    "modelImage": "models/model-8.webp",
+    "tint": "#ecdedd",
+    "channel": "all",
+    "sortOrder": 8,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

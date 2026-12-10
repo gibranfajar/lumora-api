@@ -1,0 +1,44 @@
+[
+  {
+    "id": "5f5af056-1e28-57a0-af68-459f25bb8cbc",
+    "ticketNumber": "TK-1001",
+    "customerId": "74f6b376-535f-5cde-adf5-e878970810de",
+    "orderId": "cfc53470-64fa-563e-a0e6-0bc3d8f32104",
+    "subject": "Paket belum sampai",
+    "message": "Resi belum bergerak 4 hari.",
+    "priority": "high",
+    "status": "open",
+    "reply": null,
+    "assignedToId": null,
+    "createdAt": "2026-12-07T10:00:00Z",
+    "updatedAt": "2026-12-07T10:00:00Z"
+  },
+  {
+    "id": "e9cb150d-a1c3-5638-b4ba-d1e816f1ad3d",
+    "ticketNumber": "TK-1002",
+    "customerId": "3598d317-50fa-55ca-a075-88d6b46bf5c2",
+    "orderId": null,
+    "subject": "Cara tukar ukuran",
+    "message": "Bisa tukar M ke L?",
+    "priority": "normal",
+    "status": "in_progress",
+    "reply": null,
+    "assignedToId": "4346c338-ffc3-5da8-abfe-80182e13f17d",
+    "createdAt": "2026-12-06T10:00:00Z",
+    "updatedAt": "2026-12-06T10:00:00Z"
+  },
+  {
+    "id": "e41d9808-84d7-5454-9e40-95eb4ee78dc9",
+    "ticketNumber": "TK-1003",
+    "customerId": "4f1509d8-b9a3-5a72-a2a7-944b8f460f9b",
+    "orderId": null,
+    "subject": "Voucher tidak terpakai",
+    "message": "Kode ditolak saat checkout.",
+    "priority": "low",
+    "status": "closed",
+    "reply": "Sudah dibantu, voucher berlaku untuk pembelian pertama saja.",
+    "assignedToId": "4346c338-ffc3-5da8-abfe-80182e13f17d",
+    "createdAt": "2026-12-05T10:00:00Z",
+    "updatedAt": "2026-12-05T10:00:00Z"
+  }
+]

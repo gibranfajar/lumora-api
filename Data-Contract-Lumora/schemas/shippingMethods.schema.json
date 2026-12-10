@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/shippingMethods.schema.json",
+  "title": "ShippingMethod",
+  "description": "Kurir dan layanannya.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "courierCode",
+    "courierName",
+    "serviceCode",
+    "serviceName",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "courierCode": {
+      "type": "string",
+      "description": "jne, sicepat"
+    },
+    "courierName": {
+      "type": "string",
+      "description": "Nama kurir"
+    },
+    "serviceCode": {
+      "type": "string",
+      "description": "reg, yes"
+    },
+    "serviceName": {
+      "type": "string",
+      "description": "Nama layanan"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Dibuka di checkout"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "shipping_methods",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "courierCode",
+      "serviceCode"
+    ]
+  ],
+  "x-references": {}
+}

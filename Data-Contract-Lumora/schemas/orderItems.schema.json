@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/orderItems.schema.json",
+  "title": "OrderItem",
+  "description": "Baris pesanan. Nama, SKU, dan harga disalin saat beli, sehingga perubahan produk tidak mengubah pesanan lama.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "orderId",
+    "variantId",
+    "productId",
+    "productName",
+    "sku",
+    "size",
+    "color",
+    "unitPrice",
+    "discountPercent",
+    "finalUnitPrice",
+    "quantity",
+    "lineTotal",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "orderId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pesanan"
+    },
+    "variantId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Varian yang dibeli"
+    },
+    "productId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Produk"
+    },
+    "productName": {
+      "type": "string",
+      "description": "Nama saat beli"
+    },
+    "sku": {
+      "type": "string",
+      "description": "SKU varian saat beli"
+    },
+    "size": {
+      "enum": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Ukuran"
+    },
+    "color": {
+      "type": "string",
+      "description": "Warna"
+    },
+    "unitPrice": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Harga normal saat beli"
+    },
+    "discountPercent": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Diskon efektif saat beli"
+    },
+    "finalUnitPrice": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Harga satuan setelah diskon"
+    },
+    "quantity": {
+      "type": "integer",
+      "description": "Jumlah"
+    },
+    "lineTotal": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "finalUnitPrice x quantity"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "order_items",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "orderId": "orders",
+    "variantId": "productVariants",
+    "productId": "products"
+  }
+}

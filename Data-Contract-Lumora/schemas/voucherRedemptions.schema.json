@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/voucherRedemptions.schema.json",
+  "title": "VoucherRedemption",
+  "description": "Pemakaian voucher; satu baris per pesanan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "voucherId",
+    "customerId",
+    "orderId",
+    "amount",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "voucherId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Voucher"
+    },
+    "customerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pelanggan"
+    },
+    "orderId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pesanan"
+    },
+    "amount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Potongan yang diberikan"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "voucher_redemptions",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "orderId"
+    ]
+  ],
+  "x-references": {
+    "voucherId": "vouchers",
+    "customerId": "customers",
+    "orderId": "orders"
+  }
+}

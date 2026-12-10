@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/shippingRates.schema.json",
+  "title": "ShippingRate",
+  "description": "Tarif = baseFee + perKgFee x kg (dibulatkan ke atas). Berat = jumlah weightGram x quantity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "zoneId",
+    "methodId",
+    "baseFee",
+    "perKgFee",
+    "etaMinDays",
+    "etaMaxDays",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "zoneId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Zona"
+    },
+    "methodId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Layanan"
+    },
+    "baseFee": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tarif dasar (kg pertama)"
+    },
+    "perKgFee": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tambahan per kg berikutnya"
+    },
+    "etaMinDays": {
+      "type": "integer",
+      "description": "Estimasi tercepat"
+    },
+    "etaMaxDays": {
+      "type": "integer",
+      "description": "Estimasi terlama"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "shipping_rates",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "zoneId",
+      "methodId"
+    ]
+  ],
+  "x-references": {
+    "zoneId": "shippingZones",
+    "methodId": "shippingMethods"
+  }
+}

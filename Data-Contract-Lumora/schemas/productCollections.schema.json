@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/productCollections.schema.json",
+  "title": "ProductCollection",
+  "description": "Relasi banyak-ke-banyak produk dan koleksi.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "productId",
+    "collectionId",
+    "sortOrder"
+  ],
+  "properties": {
+    "productId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Produk"
+    },
+    "collectionId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Koleksi"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "Urutan dalam koleksi"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "product_collections",
+  "x-primaryKey": [
+    "productId",
+    "collectionId"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "productId": "products",
+    "collectionId": "collections"
+  }
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "f192d3c6-95b0-511a-a753-9356203e1e30",
+    "actorId": "6d86bfa0-bc1e-5274-b798-76fca9070465",
+    "action": "update",
+    "entity": "products",
+    "entityId": "af8975e2-2c29-554c-aebe-45265b5c3cc6",
+    "summary": "Mengubah harga Archive Patch Hoodie",
+    "metadata": null,
+    "createdAt": "2026-12-08T00:00:00Z"
+  },
+  {
+    "id": "5c5ffd81-f2e6-5e4c-98ec-c959f28dd378",
+    "actorId": "6d86bfa0-bc1e-5274-b798-76fca9070465",
+    "action": "create",
+    "entity": "vouchers",
+    "entityId": "2f1c1a69-3493-5c43-bd2d-8c14d1d7ad8b",
+    "summary": "Membuat voucher ONGKIR12",
+    "metadata": null,
+    "createdAt": "2026-12-08T02:00:00Z"
+  },
+  {
+    "id": "66395d60-eb8c-5821-b968-257734b3a946",
+    "actorId": "81fca8c8-24f7-5e23-9718-9f1ae9e9814c",
+    "action": "update",
+    "entity": "orders",
+    "entityId": "d7936a9f-7260-5b45-8a80-76ca24763f5c",
+    "summary": "Menandai pesanan dikemas",
+    "metadata": null,
+    "createdAt": "2026-12-08T04:00:00Z"
+  },
+  {
+    "id": "798e4d62-069d-505c-94dc-e19a6b85729a",
+    "actorId": "6d86bfa0-bc1e-5274-b798-76fca9070465",
+    "action": "login",
+    "entity": "staff_users",
+    "entityId": "6d86bfa0-bc1e-5274-b798-76fca9070465",
+    "summary": "Login berhasil",
+    "metadata": null,
+    "createdAt": "2026-12-08T06:00:00Z"
+  },
+  {
+    "id": "0383454e-3cd6-518c-b603-1ec3f41b8cbe",
+    "actorId": "6d86bfa0-bc1e-5274-b798-76fca9070465",
+    "action": "update",
+    "entity": "home_sections",
+    "entityId": "865920de-36ba-5166-9449-1535a9779de0",
+    "summary": "Mengubah urutan bagian beranda",
+    "metadata": null,
+    "createdAt": "2026-12-08T08:00:00Z"
+  }
+]

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/storeSettings.schema.json",
+  "title": "StoreSettings",
+  "description": "Pengaturan toko (satu baris). Aturan dari Syarat & Ketentuan disimpan di sini agar tidak hardcode di web dan app.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "supportEmail",
+    "phone",
+    "whatsapp",
+    "address",
+    "freeShippingThreshold",
+    "paymentDeadlineHours",
+    "cancelWindowHours",
+    "returnWindowDays",
+    "storeCreditValidMonths",
+    "minAge",
+    "lowStockThreshold",
+    "maintenanceMode",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "supportEmail": {
+      "type": "string",
+      "format": "email",
+      "description": "Email support"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Telepon"
+    },
+    "whatsapp": {
+      "type": "string",
+      "description": "WhatsApp, format internasional tanpa +"
+    },
+    "address": {
+      "type": "string",
+      "description": "Alamat kantor"
+    },
+    "freeShippingThreshold": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Gratis ongkir jika subtotal setelah diskon >= ini"
+    },
+    "paymentDeadlineHours": {
+      "type": "integer",
+      "description": "Batas waktu bayar"
+    },
+    "cancelWindowHours": {
+      "type": "integer",
+      "description": "Pembatalan oleh pembeli dengan refund penuh"
+    },
+    "returnWindowDays": {
+      "type": "integer",
+      "description": "Batas pengajuan retur sejak diterima"
+    },
+    "storeCreditValidMonths": {
+      "type": "integer",
+      "description": "Masa berlaku kredit toko"
+    },
+    "minAge": {
+      "type": "integer",
+      "description": "Usia minimal pendaftaran"
+    },
+    "lowStockThreshold": {
+      "type": "integer",
+      "description": "Stok dianggap menipis"
+    },
+    "maintenanceMode": {
+      "type": "boolean",
+      "description": "Tutup sementara"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "store_settings",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {}
+}

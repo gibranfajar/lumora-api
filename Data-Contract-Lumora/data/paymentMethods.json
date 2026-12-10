@@ -1,0 +1,38 @@
+[
+  {
+    "id": "187a38f9-2b9d-5152-9539-893eac724a00",
+    "code": "card",
+    "name": "Kartu kredit/debit",
+    "isActive": true,
+    "sortOrder": 1,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "394c2188-5016-5754-9a3d-0f45c09da0a2",
+    "code": "virtual_account",
+    "name": "Virtual account",
+    "isActive": true,
+    "sortOrder": 2,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "e30c82ae-202a-5971-beb8-686155a8f989",
+    "code": "qris",
+    "name": "QRIS",
+    "isActive": true,
+    "sortOrder": 3,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "9d0a07c9-853c-5aa9-ad11-ae524ecded4c",
+    "code": "ewallet",
+    "name": "E-wallet",
+    "isActive": true,
+    "sortOrder": 4,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

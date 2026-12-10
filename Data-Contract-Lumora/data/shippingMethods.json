@@ -1,0 +1,22 @@
+[
+  {
+    "id": "bf7e2862-9770-59d8-bf35-661e8c2e7d1f",
+    "courierCode": "jne",
+    "courierName": "JNE",
+    "serviceCode": "reg",
+    "serviceName": "Reguler",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "255a7877-4bdd-5c23-b8a9-446568893e11",
+    "courierCode": "sicepat",
+    "courierName": "SiCepat",
+    "serviceCode": "reg",
+    "serviceName": "Reguler",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

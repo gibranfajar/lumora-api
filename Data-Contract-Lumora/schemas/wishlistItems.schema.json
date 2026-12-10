@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/wishlistItems.schema.json",
+  "title": "WishlistItem",
+  "description": "Daftar favorit pelanggan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "customerId",
+    "productId",
+    "createdAt"
+  ],
+  "properties": {
+    "customerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pelanggan"
+    },
+    "productId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Produk"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "wishlist_items",
+  "x-primaryKey": [
+    "customerId",
+    "productId"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "customerId": "customers",
+    "productId": "products"
+  }
+}

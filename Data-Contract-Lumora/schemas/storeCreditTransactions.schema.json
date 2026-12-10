@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/storeCreditTransactions.schema.json",
+  "title": "StoreCreditTransaction",
+  "description": "Buku besar kredit toko (berlaku 6 bulan sejak diterbitkan). Hanya ditambah.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "customerId",
+    "amount",
+    "reason",
+    "orderId",
+    "expiresAt",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "customerId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Pelanggan"
+    },
+    "amount": {
+      "type": "integer",
+      "description": "Positif: masuk; negatif: dipakai/kedaluwarsa"
+    },
+    "reason": {
+      "enum": [
+        "return",
+        "goodwill",
+        "used",
+        "expired"
+      ],
+      "description": "Sebab"
+    },
+    "orderId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Pesanan terkait"
+    },
+    "expiresAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Kedaluwarsa untuk kredit masuk"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "store_credit_transactions",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "customerId": "customers",
+    "orderId": "orders"
+  }
+}

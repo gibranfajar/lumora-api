@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/sizeGuides.schema.json",
+  "title": "SizeGuide",
+  "description": "Tabel ukuran dalam cm untuk halaman produk.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "categoryId",
+    "size",
+    "chestCm",
+    "lengthCm",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "categoryId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Kategori utama; kosong berlaku umum"
+    },
+    "size": {
+      "enum": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Ukuran"
+    },
+    "chestCm": {
+      "type": "integer",
+      "description": "Lebar dada"
+    },
+    "lengthCm": {
+      "type": "integer",
+      "description": "Panjang"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "size_guides",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "categoryId",
+      "size"
+    ]
+  ],
+  "x-references": {
+    "categoryId": "categories"
+  }
+}

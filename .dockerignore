@@ -1,0 +1,19 @@
+.git
+
+# rahasia dan data lokal tidak boleh masuk image
+.env
+.env.*
+backups
+media
+bin
+
+# dari kontrak, hanya yang di-embed (database, data, schemas) yang dibutuhkan
+Data-Contract-Lumora/node_modules
+Data-Contract-Lumora/tools
+Data-Contract-Lumora/types
+Data-Contract-Lumora/docs
+Data-Contract-Lumora/model
+
+Dockerfile
+docker-compose*.yml
+.dockerignore

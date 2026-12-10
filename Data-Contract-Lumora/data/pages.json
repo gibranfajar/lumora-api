@@ -1,0 +1,89 @@
+[
+  {
+    "id": "efedfc35-27c8-5f9b-ae28-1091c3cc9cac",
+    "slug": "about",
+    "title": {
+      "id": "Tentang Lumora",
+      "en": "About Lumora"
+    },
+    "content": {
+      "id": [
+        {
+          "heading": "Di mana cahaya bertemu gaya",
+          "paragraphs": [
+            "LUMORA adalah label busana kontemporer yang merayakan esensi femininitas modern lewat siluet abadi."
+          ]
+        }
+      ],
+      "en": [
+        {
+          "heading": "Where light meets style",
+          "paragraphs": [
+            "LUMORA is a contemporary fashion label celebrating the essence of modern femininity through timeless silhouettes."
+          ]
+        }
+      ]
+    },
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "8556b566-882f-572d-9a3d-29e7ebbc471f",
+    "slug": "terms-of-service",
+    "title": {
+      "id": "Syarat & Ketentuan",
+      "en": "Terms of Service"
+    },
+    "content": {
+      "id": [
+        {
+          "heading": "Contoh",
+          "paragraphs": [
+            "Isi lengkap ada di web (legal.id.ts) sampai dipindahkan ke tabel ini."
+          ]
+        }
+      ],
+      "en": [
+        {
+          "heading": "Sample",
+          "paragraphs": [
+            "Full text is in the web app (legal.en.ts) until moved to this table."
+          ]
+        }
+      ]
+    },
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "fa2e8a26-fb2f-5e8a-9e5b-c3a08d4f3852",
+    "slug": "privacy-policy",
+    "title": {
+      "id": "Kebijakan Privasi",
+      "en": "Privacy Policy"
+    },
+    "content": {
+      "id": [
+        {
+          "heading": "Contoh",
+          "paragraphs": [
+            "Isi lengkap ada di web (legal.id.ts) sampai dipindahkan ke tabel ini."
+          ]
+        }
+      ],
+      "en": [
+        {
+          "heading": "Sample",
+          "paragraphs": [
+            "Full text is in the web app (legal.en.ts) until moved to this table."
+          ]
+        }
+      ]
+    },
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

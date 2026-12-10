@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/heroSlides.schema.json",
+  "title": "HeroSlide",
+  "description": "Slide hero beranda: foto model yang menampilkan satu produk.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "productId",
+    "modelImage",
+    "tint",
+    "channel",
+    "sortOrder",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "productId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Produk yang ditampilkan"
+    },
+    "modelImage": {
+      "type": "string",
+      "description": "Foto model"
+    },
+    "tint": {
+      "type": "string",
+      "description": "Warna latar, hex"
+    },
+    "channel": {
+      "enum": [
+        "all",
+        "web",
+        "app"
+      ],
+      "description": "Web, app, atau keduanya"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "Urutan"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Aktif"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "hero_slides",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "productId": "products"
+  }
+}

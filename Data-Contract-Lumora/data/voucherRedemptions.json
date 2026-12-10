@@ -1,0 +1,18 @@
+[
+  {
+    "id": "77788ed9-52ed-552e-9bd0-e1670213e4dd",
+    "voucherId": "539863c3-28e5-5252-ad38-ab3689961096",
+    "customerId": "5c43d634-1d59-5c1e-abe1-a6166edbf23d",
+    "orderId": "36c4d627-8349-5015-a521-5825c287da8b",
+    "amount": 150000,
+    "createdAt": "2026-06-10T04:20:00Z"
+  },
+  {
+    "id": "529a716c-03a4-59d5-9468-965b8707a4c7",
+    "voucherId": "539863c3-28e5-5252-ad38-ab3689961096",
+    "customerId": "c69773f5-f3e8-5494-8043-e47265adf870",
+    "orderId": "131606fc-54f1-595d-86aa-6bec55afa4cb",
+    "amount": 49750,
+    "createdAt": "2026-06-16T10:17:00Z"
+  }
+]

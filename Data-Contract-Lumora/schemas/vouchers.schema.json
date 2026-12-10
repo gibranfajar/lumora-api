@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/vouchers.schema.json",
+  "title": "Voucher",
+  "description": "Voucher. Satu pesanan maksimal satu voucher. Jumlah terpakai dihitung dari voucherRedemptions, tidak disimpan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "code",
+    "title",
+    "description",
+    "discountType",
+    "value",
+    "maxDiscount",
+    "minSpend",
+    "quota",
+    "perCustomerLimit",
+    "audience",
+    "tierId",
+    "startsAt",
+    "endsAt",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "code": {
+      "type": "string",
+      "description": "Kode, huruf besar"
+    },
+    "title": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Judul"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/localizedText"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Deskripsi"
+    },
+    "discountType": {
+      "enum": [
+        "percent",
+        "amount",
+        "shipping"
+      ],
+      "description": "percent: persen dari subtotal; amount: nominal; shipping: potongan ongkir"
+    },
+    "value": {
+      "type": "integer",
+      "description": "Persen (0-100) atau Rupiah, tergantung jenis"
+    },
+    "maxDiscount": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Batas potongan untuk jenis percent"
+    },
+    "minSpend": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Minimal belanja"
+    },
+    "quota": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Kuota total; kosong tanpa batas"
+    },
+    "perCustomerLimit": {
+      "type": "integer",
+      "description": "Batas per pelanggan"
+    },
+    "audience": {
+      "enum": [
+        "all",
+        "first_order",
+        "tier"
+      ],
+      "description": "Siapa yang boleh memakai"
+    },
+    "tierId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Wajib jika audience tier"
+    },
+    "startsAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Mulai"
+    },
+    "endsAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Selesai"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Aktif"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "vouchers",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "code"
+    ]
+  ],
+  "x-references": {
+    "tierId": "memberTiers"
+  }
+}

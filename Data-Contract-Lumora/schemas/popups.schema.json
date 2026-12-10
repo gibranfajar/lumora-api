@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/popups.schema.json",
+  "title": "Popup",
+  "description": "Pop-up pengumuman.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "image",
+    "link",
+    "audience",
+    "startsAt",
+    "endsAt",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "title": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Judul"
+    },
+    "image": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Gambar"
+    },
+    "link": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Tujuan"
+    },
+    "audience": {
+      "enum": [
+        "all",
+        "guest"
+      ],
+      "description": "Target"
+    },
+    "startsAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Mulai"
+    },
+    "endsAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Selesai"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Aktif"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "popups",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {}
+}

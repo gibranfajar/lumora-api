@@ -1,0 +1,62 @@
+[
+  {
+    "id": "4086508a-7483-53ab-803d-19a8b205c81a",
+    "question": {
+      "id": "Berapa lama pengiriman?",
+      "en": "How long does delivery take?"
+    },
+    "answer": {
+      "id": "Pesanan dikirim dalam 5–7 hari kerja.",
+      "en": "Orders ship within 5–7 business days."
+    },
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "8ce798e4-d470-5149-bf7c-b0282ced2012",
+    "question": {
+      "id": "Apakah bisa retur?",
+      "en": "Can I return an item?"
+    },
+    "answer": {
+      "id": "Bisa dalam 14 hari; barang diskon tidak dapat diretur.",
+      "en": "Yes, within 14 days; discounted items cannot be returned."
+    },
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "e07de729-0a64-5767-98f6-e55a3e56e574",
+    "question": {
+      "id": "Metode pembayaran apa yang tersedia?",
+      "en": "Which payment methods are available?"
+    },
+    "answer": {
+      "id": "Kartu, virtual account, QRIS, dan e-wallet.",
+      "en": "Cards, virtual accounts, QRIS and e-wallets."
+    },
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "05035c9f-b3b5-589c-b8d4-50c35d1ff383",
+    "question": {
+      "id": "Berapa batas gratis ongkir?",
+      "en": "What is the free shipping threshold?"
+    },
+    "answer": {
+      "id": "Gratis ongkir untuk belanja di atas Rp 600.000.",
+      "en": "Free shipping on orders over Rp 600,000."
+    },
+    "sortOrder": 4,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

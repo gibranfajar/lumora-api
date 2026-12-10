@@ -1,0 +1,98 @@
+[
+  {
+    "id": "a8ce8855-4644-5e0a-8c59-48361edf4fe2",
+    "name": "Jakarta",
+    "venue": "Senopati",
+    "address": "Jl. Senopati No. 24, Kebayoran Baru",
+    "phone": "+62 21 310 2234",
+    "openingHours": [
+      {
+        "days": "weekdays",
+        "open": "10.00",
+        "close": "22.00"
+      },
+      {
+        "days": "sunday",
+        "open": "11.00",
+        "close": "20.00"
+      }
+    ],
+    "image": "stores/store-1.webp",
+    "sortOrder": 1,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "83732504-9545-5fa4-b667-733aafe5f7ea",
+    "name": "Bandung",
+    "venue": "Braga",
+    "address": "Jl. Braga No. 61, Sumur Bandung",
+    "phone": "+62 21 310 2234",
+    "openingHours": [
+      {
+        "days": "weekdays",
+        "open": "10.00",
+        "close": "22.00"
+      },
+      {
+        "days": "sunday",
+        "open": "11.00",
+        "close": "20.00"
+      }
+    ],
+    "image": "stores/store-2.webp",
+    "sortOrder": 2,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "4d93b4b9-551e-5971-ac6c-47835a708e28",
+    "name": "Surabaya",
+    "venue": "Tunjungan Plaza 6",
+    "address": "Tunjungan Plaza 6, Level 2",
+    "phone": "+62 21 310 2234",
+    "openingHours": [
+      {
+        "days": "weekdays",
+        "open": "10.00",
+        "close": "22.00"
+      },
+      {
+        "days": "sunday",
+        "open": "11.00",
+        "close": "20.00"
+      }
+    ],
+    "image": "stores/store-3.webp",
+    "sortOrder": 3,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "287afdae-b5d3-5f15-b5a3-415b0e52ab81",
+    "name": "Bali",
+    "venue": "Canggu",
+    "address": "Jl. Batu Mejan, Canggu",
+    "phone": "+62 21 310 2234",
+    "openingHours": [
+      {
+        "days": "weekdays",
+        "open": "10.00",
+        "close": "22.00"
+      },
+      {
+        "days": "sunday",
+        "open": "11.00",
+        "close": "20.00"
+      }
+    ],
+    "image": "stores/store-4.webp",
+    "sortOrder": 4,
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

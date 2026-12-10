@@ -1,0 +1,270 @@
+# Backend Lumora
+
+API toko Lumora untuk web, app, dan backoffice. Go 1.27 dan PostgreSQL 19.
+
+Model data, SQL, skema JSON, data contoh, dan aturan bisnis berasal dari
+[Data-Contract-Lumora](Data-Contract-Lumora/README.md). Berkas itu dibaca langsung (di-embed), tidak disalin.
+
+## Menjalankan
+
+PostgreSQL harus aktif (di mesin ini: container Docker `postgres`).
+
+```bash
+docker start postgres          # bila belum jalan
+go run ./cmd/lumora migrate    # buat tabel
+go run ./cmd/lumora seed       # muat data contoh (hanya database kosong)
+go run ./cmd/lumora serve      # http://127.0.0.1:8080
+```
+
+Untuk menampilkan gambar data contoh, salin sekali ke folder media (diambil dari repo web):
+
+```bash
+mkdir -p media && cp -a ../E-Commerce-Web-Lumora/assets/images/. media/
+```
+
+Pengaturan dibaca dari `.env` (contoh: [.env.example](.env.example)). Untuk mesin baru, buat dulu databasenya:
+
+```sql
+CREATE ROLE lumora LOGIN PASSWORD '...';
+CREATE DATABASE lumora OWNER lumora;
+CREATE DATABASE lumora_test OWNER lumora;
+```
+
+Akun contoh memakai kata sandi `SEED_PASSWORD`:
+
+- staf: `superadmin@example.com`, `manager@example.com`, `warehouse@example.com`, `cs@example.com`
+- pelanggan: `ayu.contoh@example.com`, `bima.contoh@example.com`, dan seterusnya
+
+## Deploy (Docker + Traefik)
+
+[docker-compose.yml](docker-compose.yml) ditujukan untuk server yang sudah menjalankan Traefik (network `traefik`, entrypoint `web` dan `websecure`, certresolver `letsencrypt`) dan PostgreSQL di network `database-net`. Baru diuji dengan PostgreSQL 19; routing Traefik belum diuji.
+
+Sekali saja di server:
+
+```bash
+docker volume create lumora-storage      # gambar unggahan
+cp .env.production.example .env          # lalu isi
+```
+
+Buat database dan penggunanya (lihat SQL di [Menjalankan](#menjalankan)), lalu pindahkan isi database lokal. Database baru tidak punya akun superadmin maupun pengaturan toko, dan `seed` memuat data contoh, jadi jangan dipakai di production.
+
+```bash
+# di mesin pengembangan
+docker exec postgres pg_dump -U postgres -Fc lumora > lumora.dump
+# di server, setelah lumora.dump disalin ke sana
+docker exec -i <container-postgres> pg_restore -U postgres -d lumora --no-owner --role=lumora < lumora.dump
+```
+
+Bila database lokal sudah berisi gambar unggahan, salin juga folder `media` ke volume:
+
+```bash
+docker run --rm -v lumora-storage:/data -v "$PWD/media":/src:ro alpine sh -c 'cp -a /src/. /data/ && chown -R 10001:10001 /data'
+```
+
+Jalankan atau perbarui:
+
+```bash
+docker compose up -d --build
+docker compose logs -f app
+```
+
+Service `migrate` berjalan dulu, lalu `app`. Di Midtrans, arahkan Payment Notification URL ke `https://<LUMORA_DOMAIN>/v1/webhooks/midtrans`. Backoffice memakai `API_URL=https://<LUMORA_DOMAIN>`.
+
+`TRUST_PROXY=true` (sudah diset di compose) membuat pembatas login membaca IP pengunjung dari `X-Forwarded-For`. Jangan dinyalakan bila port server bisa dijangkau tanpa lewat proxy.
+
+## Mencadangkan dan memulihkan
+
+Cadangkan dulu (folder `backups/` tidak ikut git; isinya memuat data pelanggan, jadi jangan dibagikan):
+
+```bash
+mkdir -p backups
+docker exec postgres pg_dump -U postgres -Fc lumora > backups/lumora.dump
+tar -czf backups/media.tar.gz media
+```
+
+Pulihkan dari cadangan:
+
+```bash
+docker exec -i postgres pg_restore -U postgres -d lumora --clean --if-exists --single-transaction < backups/lumora.dump
+tar -xzf backups/media.tar.gz
+```
+
+## Tes
+
+```bash
+set -a; . ./.env; set +a
+go test ./...
+```
+
+Tes integrasi **menghapus isi** `TEST_DATABASE_URL`, dan menolak database yang namanya tidak berakhiran `_test`.
+
+## Bentuk API
+
+- Sukses: `{"data": ...}`; daftar backoffice juga berisi `total`.
+- Galat: `{"error": {"code": "...", "message": "..."}}`.
+- Nama field camelCase, uang Rupiah bulat, waktu ISO 8601 UTC.
+- Login mengembalikan token (berlaku 12 jam): `Authorization: Bearer <token>`.
+- Daftar mendukung `?limit=` (maks. 200) dan `?offset=`.
+
+### Publik
+
+| Endpoint                                                                                                                             | Isi                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| `GET /health`                                                                                                                        | Status server dan database                                                 |
+| `GET /v1/products`                                                                                                                   | `?category=&collection=&q=&featured=true&sort=price_asc\|price_desc\|name` |
+| `GET /v1/products/{slug}`                                                                                                            | Produk, harga akhir, flash sale, stok per ukuran                           |
+| `GET /v1/products/{slug}/reviews`                                                                                                    | Ulasan yang tayang                                                         |
+| `GET /v1/{categories,collections,size-guides,banners,hero-slides,editorials,ticker-messages,popups,home-sections,pages,faqs,stores}` | Isi toko; `banners` dan `hero-slides` menerima `?channel=web\|app`         |
+| `GET /v1/{shipping-methods,payment-methods,member-tiers,media-assets,settings}`, `GET /v1/pages/{slug}`                              | Data pendukung                                                             |
+| `POST /v1/newsletter`                                                                                                                | `{email}`                                                                  |
+| `POST /v1/auth/register`, `POST /v1/auth/login`                                                                                      | Akun pelanggan                                                             |
+
+### Pelanggan
+
+| Endpoint                                                          | Isi                                                                         |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `GET, PATCH /v1/me`, `PUT /v1/me/password`                        | Profil                                                                      |
+| `GET, POST /v1/me/addresses`, `PUT, DELETE /v1/me/addresses/{id}` | Alamat                                                                      |
+| `GET /v1/me/wishlist`, `PUT, DELETE /v1/me/wishlist/{productId}`  | Favorit                                                                     |
+| `POST /v1/me/checkout/quote`                                      | `{items:[{variantId,quantity}], addressId, shippingMethodId, voucherCode?}` |
+| `GET, POST /v1/me/orders`, `GET /v1/me/orders/{id}`               | Buat pesanan: isi quote ditambah `paymentMethod`, `customerNote?`           |
+| `POST /v1/me/orders/{id}/cancel`                                  | Batal (maksimal 24 jam, belum dikirim)                                      |
+| `POST /v1/me/orders/{id}/payments` | Minta halaman bayar atau ganti metode: `{paymentMethod}` |
+| `POST /v1/me/orders/{id}/sync-payment` | Cek status bayar ke Midtrans |
+| `POST /v1/me/orders/{id}/confirm-received`                        | Barang diterima                                                             |
+| `POST /v1/me/orders/{id}/returns`                                 | `{reason, resolution}`                                                      |
+| `GET, POST /v1/me/reviews`                                        | `{orderItemId, rating, comment}`                                            |
+| `GET, POST /v1/me/tickets`                                        | `{subject, message, orderId?}`                                              |
+| `GET /v1/me/store-credit`                                         | Riwayat kredit toko                                                         |
+
+### Backoffice (`/v1/staff`)
+
+Izin diperiksa di server pada setiap permintaan, mengikuti [permissions.md](Data-Contract-Lumora/docs/permissions.md).
+Setiap perubahan oleh staf tercatat di `audit-logs`.
+
+| Endpoint                                                                    | Isi                                                                                                                       |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/login`, `GET /me`                                               | Sesi staf                                                                                                                 |
+| `GET /dashboard`, `GET /reports/sales?from=&to=`                            | Ringkasan                                                                                                                 |
+| `GET /{resource}`, `GET /{resource}/{id}`                                   | Semua entitas; saring dengan `?namaField=nilai`                                                                           |
+| `POST, PATCH, DELETE`                                                       | Katalog, promosi, konten, pengiriman, pengaturan, staf; `customers` (ubah, hapus), `reviews` dan `support-tickets` (ubah) |
+| `GET /product-collections`, `PUT, DELETE /products/{productId}/collections/{collectionId}`              | Isi koleksi                                                                                                               |
+| `POST /media` | Unggah gambar (lihat [Gambar](#gambar)) |
+| `PATCH, DELETE /media-assets/{id}` | Ubah nama atau teks alternatif; hapus gambar yang tidak dipakai |
+| `POST /inventory/movements`                                                 | `{variantId, type: receipt\|adjustment\|damage, quantity, reason}`                                                        |
+| `GET /orders/{id}`                                                          | Pesanan lengkap                                                                                                           |
+| `POST /orders/{id}/{ship,deliver,complete,cancel}`, `PUT /orders/{id}/note` | `ship`: `{trackingNumber}`; `cancel`: `{reason}`                                                                          |
+| `POST /returns/{id}/decide`                                                 | `{approve, resolution?, note?}`                                                                                           |
+| `POST /returns/{id}/receive`                                                | Barang retur diterima                                                                                                     |
+| `POST /refunds/{id}/process`                                                | `{status: paid\|failed}`                                                                                                  |
+| `POST /refunds/{id}/gateway` | Refund lewat Midtrans |
+
+## Pembayaran (Midtrans)
+
+Memakai [Midtrans Snap](https://docs.midtrans.com/docs/snap-snap-integration-guide): pembeli membayar di halaman Midtrans, jadi data kartu tidak lewat server ini.
+
+### Menyalakan (sandbox)
+
+1. Daftar di [dashboard.sandbox.midtrans.com](https://dashboard.sandbox.midtrans.com), buka Settings > Access Keys, salin **Server Key**.
+2. Isi di `.env`. Server Key rahasia: jangan di-commit dan jangan ditaruh di web atau app.
+   ```
+   MIDTRANS_SERVER_KEY=...
+   MIDTRANS_IS_PRODUCTION=false
+   MIDTRANS_FINISH_URL=http://localhost:3000/orders   # opsional, tujuan setelah membayar
+   ```
+3. Hentikan server yang sedang jalan, lalu `go run ./cmd/lumora migrate && go run ./cmd/lumora serve`.
+4. Bila server punya alamat https publik, isi Payment Notification URL di dashboard dengan
+   `https://alamat-anda/v1/webhooks/midtrans` (atau `MIDTRANS_NOTIFICATION_URL` di `.env`).
+   Tanpa itu pembayaran tetap terdeteksi lewat `sync-payment` dan pengecekan tiap 5 menit.
+
+### Alur untuk web dan app
+
+1. `POST /v1/me/orders` mengembalikan `paymentPage: {token, redirectUrl}`.
+2. Buka `redirectUrl` (web: pindah halaman; app: WebView atau browser).
+3. Setelah pembeli kembali, panggil `POST /v1/me/orders/{id}/sync-payment`, lalu tampilkan `status` pesanan.
+   Jangan menganggap lunas dari parameter URL.
+4. Bila `paymentPage` kosong atau pembeli ingin ganti metode: `POST /v1/me/orders/{id}/payments`.
+
+### Refund
+
+- Kartu, QRIS, e-wallet: `POST /v1/staff/refunds/{id}/gateway` (izin `returns.write`).
+- Virtual account: transfer manual, lalu `POST /v1/staff/refunds/{id}/process`.
+
+### Yang dijaga server
+
+- Tanda tangan notifikasi diperiksa, lalu status dikonfirmasi ke Get Status sebelum pesanan diubah.
+- Notifikasi berulang aman. Pembayaran terlambat atau ganda menghasilkan permintaan refund.
+- Pesanan tidak dibatalkan karena kedaluwarsa selama status di Midtrans belum bisa dicek.
+- Pembayaran yang dibalik bank (`deny` setelah lunas) membatalkan pesanan yang belum dikirim; yang sudah dikirim dicatat di audit log dengan awalan `PERIKSA`.
+
+### Mode simulasi
+
+Bila `MIDTRANS_SERVER_KEY` kosong, halaman bayar tidak ada dan pembayaran disimulasikan lewat
+`POST /v1/webhooks/payments` (header `X-Signature` = HMAC-SHA256 hex dari body memakai `PAYMENT_WEBHOOK_SECRET`).
+Jangan memakai mode ini di produksi.
+
+```bash
+set -a; . ./.env; set +a
+BODY='{"providerReference":"LMA-...","status":"paid","amount":199000}'
+SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$PAYMENT_WEBHOOK_SECRET" -r | cut -d' ' -f1)
+curl -X POST http://127.0.0.1:8080/v1/webhooks/payments -H "X-Signature: $SIG" -d "$BODY"
+```
+
+## Gambar
+
+Berkas disimpan di folder `MEDIA_DIR` (default `media/`). Database hanya menyimpan path relatif seperti `products/<uuid>.webp`.
+
+- **Unggah:** `POST /v1/staff/media`, `multipart/form-data`, izin `content.write` atau `products.write`.
+
+  | Field                    | Isi                                                                                                     |
+  | ------------------------ | ------------------------------------------------------------------------------------------------------- |
+  | `file`                   | JPG, PNG, atau WebP (bukan animasi), maksimal 5 MB dan 24 megapiksel                                    |
+  | `folder`                 | `products`, `categories`, `collections`, `banners`, `models`, `campaigns`, `popups`, atau `stores`      |
+  | `altTextId`, `altTextEn` | Opsional; isi keduanya atau tidak sama sekali                                                           |
+
+- **Pasang:** isikan `data.path` dari jawaban ke field gambar, misalnya `imagePrimary` pada produk.
+- **Tampilkan:** `GET /media/<path>` (publik), misalnya `http://127.0.0.1:8080/media/products/product-1.webp`.
+- **Hapus:** `DELETE /v1/staff/media-assets/{id}` menghapus catatan dan berkasnya, dan ditolak (409) bila gambar masih dipakai.
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" -F folder=products -F file=@foto.jpg \
+  http://127.0.0.1:8080/v1/staff/media
+```
+
+Gambar disimpan apa adanya: tidak dikompres, tidak diubah ukurannya, dan metadata EXIF (termasuk lokasi foto bila ada) tidak dibuang.
+Folder `media/` tidak ikut git, jadi harus ikut dicadangkan bersama database.
+
+## Tugas terjadwal (berjalan di dalam `serve`)
+
+- Tiap 5 menit (Midtrans): status pembayaran yang masih menunggu dicek.
+- Tiap menit (Midtrans): halaman bayar yang sudah tidak berlaku ditutup.
+- Tiap menit: pesanan lewat batas bayar dibatalkan; pesanan diterima lebih dari 24 jam diselesaikan.
+- Tiap jam: level member dihitung ulang; kredit toko kedaluwarsa dihanguskan.
+
+## Keputusan di luar kontrak (perlu dikonfirmasi)
+
+- Tabel tambahan `midtrans_transactions` menyimpan token dan URL halaman bayar.
+- Tabel tambahan `order_checkouts` menyimpan kurir pilihan pembeli, karena kontrak baru membuat `shipments` setelah dibayar.
+- Retur `exchange` bisa diajukan, tetapi staf harus memutusnya sebagai `refund` atau `store_credit`.
+- Voucher ongkir ditolak bila ongkir sudah gratis.
+- Pemakaian voucher di pesanan batal tidak mengurangi kuota. Voucher `first_order` tetap hangus walau pesanan pertama batal.
+- Kuota flash sale yang habis di tengah pembelian: sisa unit memakai diskon biasa (baris pesanan terpisah).
+
+## Belum ada
+
+- Pengiriman notifikasi, lupa kata sandi, verifikasi email.
+- Kompresi dan ukuran turunan gambar, penyimpanan objek/CDN, dan unggahan oleh pelanggan.
+- Bayar memakai kredit toko atau gift card (belum dimodelkan di kontrak).
+- Pembatas percobaan login disimpan di memori, jadi hanya berlaku untuk satu instance server.
+
+## Struktur
+
+| Path                | Isi                                               |
+| ------------------- | ------------------------------------------------- |
+| `contract.go`       | Embed kontrak                                     |
+| `cmd/lumora`        | Perintah `migrate`, `seed`, `serve`               |
+| `internal/rules`    | Rumus harga, ongkir, level, voucher               |
+| `internal/api`      | HTTP, checkout, siklus pesanan, backoffice, tugas |
+| `internal/database` | Koneksi, migrasi, data contoh                     |
+| `internal/auth`     | Kata sandi dan token                              |
+| `internal/midtrans` | Klien Snap dan Core API |

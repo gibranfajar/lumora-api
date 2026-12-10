@@ -1,0 +1,52 @@
+[
+  {
+    "id": "b3d6eba3-7f23-5061-8228-dbefee15f3ae",
+    "name": "Jabodetabek",
+    "provinces": [
+      "DKI Jakarta",
+      "Banten"
+    ],
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "61f0f5b9-c34e-5c5a-af7b-05ca6c6987cd",
+    "name": "Jawa",
+    "provinces": [
+      "Jawa Barat",
+      "Jawa Tengah",
+      "DI Yogyakarta",
+      "Jawa Timur"
+    ],
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "c1a1c4d5-8387-558e-bf48-3892073e219f",
+    "name": "Sumatra & Bali",
+    "provinces": [
+      "Sumatera Utara",
+      "Sumatera Barat",
+      "Sumatera Selatan",
+      "Bali"
+    ],
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "03dc9a0b-0723-5ead-934d-403ca09ef447",
+    "name": "Indonesia Timur",
+    "provinces": [
+      "Sulawesi Selatan",
+      "Nusa Tenggara Timur",
+      "Maluku",
+      "Papua"
+    ],
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

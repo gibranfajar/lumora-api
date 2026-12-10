@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/stockMovements.schema.json",
+  "title": "StockMovement",
+  "description": "Buku besar stok, hanya ditambah, tidak pernah diubah. stockOnHand = jumlah onHandDelta; stockReserved = jumlah reservedDelta.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "variantId",
+    "type",
+    "onHandDelta",
+    "reservedDelta",
+    "orderId",
+    "reason",
+    "actorId",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "variantId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Varian"
+    },
+    "type": {
+      "enum": [
+        "receipt",
+        "reservation",
+        "release",
+        "sale",
+        "return",
+        "adjustment",
+        "damage"
+      ],
+      "description": "receipt: barang masuk; reservation: pesanan dibuat; release: pesanan batal sebelum bayar; sale: dibayar; return: barang retur kembali"
+    },
+    "onHandDelta": {
+      "type": "integer",
+      "description": "Perubahan stok fisik"
+    },
+    "reservedDelta": {
+      "type": "integer",
+      "description": "Perubahan stok tertahan"
+    },
+    "orderId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Pesanan terkait"
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Keterangan"
+    },
+    "actorId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "Staf pelaku; kosong jika oleh sistem"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "stock_movements",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [],
+  "x-references": {
+    "variantId": "productVariants",
+    "orderId": "orders",
+    "actorId": "staffUsers"
+  }
+}

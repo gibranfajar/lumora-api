@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/categories.schema.json",
+  "title": "Category",
+  "description": "Pohon kategori (maksimal 2 tingkat). Kategori utama: Pria dan Wanita; anaknya subkategori.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "parentId",
+    "name",
+    "slug",
+    "description",
+    "image",
+    "sortOrder",
+    "isActive",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "parentId": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "Induk; kosong untuk kategori utama"
+    },
+    "name": {
+      "$ref": "#/$defs/localizedText",
+      "description": "Nama kategori"
+    },
+    "slug": {
+      "type": "string",
+      "description": "Bagian URL, huruf kecil dan tanda hubung"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/localizedText"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Deskripsi"
+    },
+    "image": {
+      "type": ["string", "null"],
+      "description": "Path gambar di penyimpanan media"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "Urutan tampil"
+    },
+    "isActive": {
+      "type": "boolean",
+      "description": "Tampil di toko"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "en"],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "categories",
+  "x-primaryKey": ["id"],
+  "x-unique": [["slug"]],
+  "x-references": {
+    "parentId": "categories"
+  }
+}

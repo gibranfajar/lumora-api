@@ -1,0 +1,68 @@
+[
+  {
+    "id": "539863c3-28e5-5252-ad38-ab3689961096",
+    "code": "DV-F140",
+    "title": {
+      "id": "Diskon 25% untuk pembelian pertama",
+      "en": "25% off your first purchase"
+    },
+    "description": null,
+    "discountType": "percent",
+    "value": 25,
+    "maxDiscount": 150000,
+    "minSpend": 0,
+    "quota": 500,
+    "perCustomerLimit": 1,
+    "audience": "first_order",
+    "tierId": null,
+    "startsAt": "2025-12-31T17:00:00Z",
+    "endsAt": "2027-01-20T16:59:59Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "2f1c1a69-3493-5c43-bd2d-8c14d1d7ad8b",
+    "code": "ONGKIR12",
+    "title": {
+      "id": "Potongan ongkir 12.12",
+      "en": "12.12 delivery discount"
+    },
+    "description": null,
+    "discountType": "shipping",
+    "value": 20000,
+    "maxDiscount": null,
+    "minSpend": 250000,
+    "quota": 1000,
+    "perCustomerLimit": 1,
+    "audience": "all",
+    "tierId": null,
+    "startsAt": "2026-12-11T17:00:00Z",
+    "endsAt": "2026-12-14T16:59:59Z",
+    "isActive": true,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  },
+  {
+    "id": "a4b34762-4f43-5d80-bf1c-1ecba3592a8b",
+    "code": "GOLD100",
+    "title": {
+      "id": "Rp100.000 khusus member Gold",
+      "en": "Rp100,000 for Gold members"
+    },
+    "description": null,
+    "discountType": "amount",
+    "value": 100000,
+    "maxDiscount": null,
+    "minSpend": 750000,
+    "quota": 200,
+    "perCustomerLimit": 1,
+    "audience": "tier",
+    "tierId": "53ae406a-e36e-57b8-b74e-c6d97171ab45",
+    "startsAt": "2026-11-30T17:00:00Z",
+    "endsAt": "2026-12-31T16:59:59Z",
+    "isActive": false,
+    "createdAt": "2026-01-05T03:00:00Z",
+    "updatedAt": "2026-01-05T03:00:00Z"
+  }
+]

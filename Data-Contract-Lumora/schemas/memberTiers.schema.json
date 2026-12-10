@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lumora.co.id/schemas/memberTiers.schema.json",
+  "title": "MemberTier",
+  "description": "Level member. Level pelanggan dihitung dari total belanja pesanan selesai 12 bulan terakhir.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "code",
+    "name",
+    "minSpend",
+    "discountPercent",
+    "freeShipping",
+    "sortOrder",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Kunci utama (UUID, dibuat backend, disarankan v7)"
+    },
+    "code": {
+      "type": "string",
+      "description": "member, silver, gold, platinum"
+    },
+    "name": {
+      "type": "string",
+      "description": "Nama"
+    },
+    "minSpend": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Minimal belanja 12 bulan"
+    },
+    "discountPercent": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Diskon member"
+    },
+    "freeShipping": {
+      "type": "boolean",
+      "description": "Gratis ongkir"
+    },
+    "sortOrder": {
+      "type": "integer",
+      "description": "Urutan naik level"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu dibuat (UTC)"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Waktu diubah (UTC)"
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "x-table": "member_tiers",
+  "x-primaryKey": [
+    "id"
+  ],
+  "x-unique": [
+    [
+      "code"
+    ]
+  ],
+  "x-references": {}
+}
