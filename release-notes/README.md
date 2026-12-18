@@ -1,0 +1,23 @@
+# Release notes Backend (lumora-api)
+
+Semua perubahan backend yang perlu diketahui, disusun menurut waktu catatan dibuat.
+
+## Aturan
+
+- Satu file per rilis. Nama file dan judul memakai **tanggal dan jam pembuatan catatan** (WIB): `TAHUN-BULAN-TANGGAL_JJMM.md`, contoh `2026-12-14_1313.md`.
+- Catatan tidak diberi nama topik. Isinya yang menjelaskan.
+- Bila dua catatan jatuh pada menit yang sama, tambahkan `-2` di belakang nama.
+- Ditulis dalam bahasa Indonesia, terbaru di atas daftar.
+- Catatan lama dibuat dari riwayat git: satu catatan per hari, memakai jam commit terakhir hari itu; jam tiap commit tertulis di dalam isinya.
+
+## Isi tiap catatan
+
+- **Ringkasan**: satu-dua kalimat, apa yang berubah dan kenapa.
+- **Perubahan**: daftar perubahan, dengan jam commit dan kode commit bila ada.
+- Bagian tambahan seperlunya: Pengaturan, Teknis, Perlu diketahui, Belum / rencana, Diuji.
+
+## Daftar
+
+| Waktu | Catatan |
+|---|---|
+| 2026-12-10 13:20 | [Backend Lumora pertama kali ditambahkan](2026-12-10_1320.md) |
