@@ -44,6 +44,7 @@ type checkoutInput struct {
 	ShippingMethodID string     `json:"shippingMethodId"`
 	VoucherCode      string     `json:"voucherCode"`
 	PaymentMethod    string     `json:"paymentMethod"`
+	PaymentChannel   string     `json:"paymentChannel"` // kanal Core API; kosong berarti halaman Snap
 	CustomerNote     *string    `json:"customerNote"`
 }
 
@@ -317,6 +318,9 @@ func (s *Server) placeOrder(ctx context.Context, tx pgx.Tx, customerID string, i
 	}
 	if st.MaintenanceMode {
 		return "", fail(503, "maintenance", "toko sedang ditutup sementara")
+	}
+	if in.PaymentMethod, err = paymentMethodFor(in.PaymentMethod, in.PaymentChannel); err != nil {
+		return "", err
 	}
 	var open bool
 	if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM payment_methods WHERE code::text=$1 AND is_active)`, in.PaymentMethod).Scan(&open); err != nil {

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -37,6 +38,8 @@ type fakeMidtrans struct {
 	statuses map[string]midtrans.Status
 	calls    []string // "refund <order>", "cancel <order>", "expire <order>"
 	down     bool
+	charges  []map[string]any
+	reject   string // status_code penolakan charge
 }
 
 func (f *fakeMidtrans) set(orderID, status string, amount int64) {
@@ -66,6 +69,10 @@ func (f *fakeMidtrans) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, `{"token":"tok-%d","redirect_url":"https://example.test/pay/%d"}`, len(f.snaps), len(f.snaps))
 		return
 	}
+	if r.URL.Path == "/v2/charge" {
+		f.charge(w, r)
+		return
+	}
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/v2/"), "/")
 	id, action := parts[0], parts[1]
 	st, ok := f.statuses[id]
@@ -84,6 +91,39 @@ func (f *fakeMidtrans) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		fmt.Fprint(w, `{"status_code":"200"}`)
 	}
+}
+
+// charge meniru Core API, termasuk perilaku sandbox: bank_transfer yang tidak dikenal menjadi VA Permata.
+func (f *fakeMidtrans) charge(w http.ResponseWriter, r *http.Request) {
+	var in map[string]any
+	_ = json.NewDecoder(r.Body).Decode(&in)
+	f.charges = append(f.charges, in)
+	if f.reject != "" {
+		fmt.Fprintf(w, `{"status_code":"%s","status_message":"ditolak"}`, f.reject)
+		return
+	}
+	id := in["transaction_details"].(map[string]any)["order_id"].(string)
+	out := map[string]any{"status_code": "201", "order_id": id, "transaction_status": "pending"}
+	switch in["payment_type"] {
+	case "qris":
+		out["qr_string"] = "000201-qr"
+		out["actions"] = []map[string]string{{"name": "generate-qr-code", "url": "https://example.test/qr1"}, {"name": "generate-qr-code-v2", "url": "https://example.test/qr2"}}
+	case "echannel":
+		out["biller_code"], out["bill_key"] = "70012", "123456789012"
+	case "cstore":
+		out["payment_code"] = "KODE-GERAI"
+	case "permata":
+		out["permata_va_number"] = "9250000000000001"
+	case "bank_transfer":
+		bank := in["bank_transfer"].(map[string]any)["bank"].(string)
+		if bank == "bsi" && f.statuses["__bsi_off"].OrderID != "" {
+			out["permata_va_number"] = "9250000000000002"
+		} else {
+			out["va_numbers"] = []map[string]string{{"bank": bank, "va_number": "88-" + bank}}
+		}
+	}
+	f.statuses[id] = midtrans.Status{StatusCode: "201", OrderID: id, TransactionStatus: "pending", GrossAmount: "0.00"}
+	_ = json.NewEncoder(w).Encode(out)
 }
 
 func newMidtransApp(t *testing.T) (*app, *fakeMidtrans) {
@@ -278,6 +318,119 @@ func TestMidtransRecovery(t *testing.T) {
 	}
 	if status(paid.ID) != "packed" || status(unpaid.ID) != "cancelled" {
 		t.Fatalf("kedaluwarsa: %s %s", status(paid.ID), status(unpaid.ID))
+	}
+	a.invariants()
+}
+
+type coreOrder struct {
+	orderOut
+	PaymentPage        *struct{ Token string }
+	PaymentInstruction *struct {
+		midtrans.Instruction
+		Amount    int64
+		ExpiresAt time.Time
+	}
+}
+
+func TestMidtransCoreAPI(t *testing.T) {
+	a, fake := newMidtransApp(t)
+	b := a.newBuyer("mobile@example.com")
+	vid, _ := a.variant("raglan-boxy-crop-tee", "S")
+	cart := b.cart(vid, 1)
+	cart["voucherCode"] = "DV-F140"
+	delete(cart, "paymentMethod")
+	cart["paymentChannel"] = "bca_va"
+
+	parse := func(r result) (o coreOrder) { t.Helper(); r.get(t, &o); return o }
+	o := parse(a.call(201, "POST", "/v1/me/orders", b.token, cart))
+	in := o.PaymentInstruction
+	if in == nil || o.PaymentPage != nil || in.VANumber != "88-bca" || in.Amount != o.GrandTotal || in.ExpiresAt.IsZero() || len(fake.snaps) != 0 {
+		t.Fatalf("instruksi: %+v", in)
+	}
+	first := o.Payments[0].ProviderReference
+
+	// Item yang dikirim harus berjumlah sama dengan gross_amount.
+	var sum float64
+	for _, it := range fake.charges[0]["item_details"].([]any) {
+		m := it.(map[string]any)
+		sum += m["price"].(float64) * m["quantity"].(float64)
+	}
+	if int64(sum) != o.GrandTotal {
+		t.Fatalf("jumlah item %v total %d", sum, o.GrandTotal)
+	}
+
+	view := "/v1/me/orders/" + o.ID
+	choose := func(want int, channel string) coreOrder {
+		t.Helper()
+		a.advance(time.Second) // percobaan baru harus lebih baru dari yang lama
+		r := a.call(want, "POST", view+"/payments", b.token, obj{"paymentChannel": channel})
+		if want != 201 {
+			return coreOrder{}
+		}
+		return parse(r)
+	}
+	// Kanal sama dipakai ulang; kanal lain membuat percobaan baru.
+	choose(201, "bca_va")
+	if len(fake.charges) != 1 {
+		t.Fatal("instruksi tidak dipakai ulang")
+	}
+	for _, c := range midtrans.Channels() {
+		got := choose(201, c.Code).PaymentInstruction
+		if got == nil || got.Channel != c.Code || got.VANumber+got.BillKey+got.PaymentCode+got.QRString == "" {
+			t.Fatalf("%s: %+v", c.Code, got)
+		}
+		if c.Code == "qris" && got.QRImageURL != "https://example.test/qr2" {
+			t.Fatalf("gambar QR: %s", got.QRImageURL)
+		}
+	}
+	a.call(422, "POST", view+"/payments", b.token, obj{"paymentChannel": "seabank_va"})
+	a.call(422, "POST", view+"/payments", b.token, obj{"paymentChannel": "bca_va", "paymentMethod": "qris"})
+
+	// Percobaan lama ditutup di Midtrans.
+	if err := a.s.CloseStalePayments(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(fake.calls, "expire "+first) {
+		t.Fatalf("percobaan lama tidak ditutup: %v", fake.calls)
+	}
+
+	// Midtrans membalas dengan VA bank lain: tidak boleh ditampilkan, dan transaksinya ditutup.
+	fake.set("__bsi_off", "pending", 0)
+	choose(422, "bsi_va")
+	if got := parse(a.call(200, "GET", view, b.token, nil)); got.PaymentInstruction != nil {
+		t.Fatalf("VA bank lain ditampilkan: %+v", got.PaymentInstruction)
+	}
+	if last := fake.calls[len(fake.calls)-1]; !strings.HasPrefix(last, "expire ") {
+		t.Fatalf("transaksi nyasar tidak ditutup: %s", last)
+	}
+	fake.reject = "402"
+	choose(422, "bni_va")
+	fake.reject = ""
+	fake.down = true
+	choose(502, "bri_va")
+	fake.down = false
+
+	// Pembayaran masuk lewat notifikasi, sama seperti Snap.
+	o = choose(201, "indomaret")
+	ref := o.Payments[len(o.Payments)-1].ProviderReference
+	fake.set(ref, "settlement", o.GrandTotal)
+	a.notify(200, ref, "settlement", o.GrandTotal)
+	if got := parse(a.call(200, "GET", view, b.token, nil)); got.Status != "packed" || got.PaymentInstruction != nil {
+		t.Fatalf("setelah settlement: %s %+v", got.Status, got.PaymentInstruction)
+	}
+
+	// Daftar kanal mengikuti metode yang aktif.
+	var list []midtrans.Channel
+	a.call(200, "GET", "/v1/payment-channels", "", nil).get(t, &list)
+	if len(list) != len(midtrans.Channels()) {
+		t.Fatalf("kanal: %d", len(list))
+	}
+	if _, err := a.s.db.Exec(context.Background(), `UPDATE payment_methods SET is_active=false WHERE code='virtual_account'`); err != nil {
+		t.Fatal(err)
+	}
+	a.call(200, "GET", "/v1/payment-channels", "", nil).get(t, &list)
+	if len(list) != 1 || list[0].Code != "qris" {
+		t.Fatalf("kanal setelah VA dimatikan: %+v", list)
 	}
 	a.invariants()
 }

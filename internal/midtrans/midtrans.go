@@ -1,4 +1,4 @@
-// Package midtrans adalah klien Snap (membuat halaman bayar) dan Core API (status, expire, refund).
+// Package midtrans adalah klien Snap (halaman bayar) dan Core API (charge, status, expire, refund).
 // Dokumentasi: https://docs.midtrans.com
 package midtrans
 
@@ -103,7 +103,7 @@ func (c *Client) CreateTransaction(ctx context.Context, t Transaction) (Page, er
 		"enabled_payments":    t.EnabledPayments,
 		"credit_card":         map[string]any{"secure": true}, // 3-D Secure
 		"expiry": map[string]any{
-			"start_time": t.Start.In(time.FixedZone("WIB", 7*3600)).Format("2006-01-02 15:04:05 -0700"),
+			"start_time": midtransTime(t.Start),
 			"unit":       "minute",
 			"duration":   t.ExpiryMinutes,
 		},
@@ -111,15 +111,11 @@ func (c *Client) CreateTransaction(ctx context.Context, t Transaction) (Page, er
 	if c.FinishURL != "" {
 		body["callbacks"] = map[string]string{"finish": c.FinishURL}
 	}
-	header := map[string]string{}
-	if c.NotificationURL != "" {
-		header["X-Override-Notification"] = c.NotificationURL
-	}
 	var out struct {
 		Page
 		ErrorMessages []string `json:"error_messages"`
 	}
-	status, err := c.do(ctx, http.MethodPost, c.SnapURL+"/snap/v1/transactions", body, header, &out)
+	status, err := c.do(ctx, http.MethodPost, c.SnapURL+"/snap/v1/transactions", body, c.notificationHeader(), &out)
 	if err != nil {
 		return Page{}, err
 	}
@@ -127,6 +123,18 @@ func (c *Client) CreateTransaction(ctx context.Context, t Transaction) (Page, er
 		return Page{}, &Error{strconv.Itoa(status), strings.Join(out.ErrorMessages, "; ")}
 	}
 	return out.Page, nil
+}
+
+// midtransTime memakai format waktu yang diminta Midtrans, dalam WIB.
+func midtransTime(t time.Time) string {
+	return t.In(time.FixedZone("WIB", 7*3600)).Format("2006-01-02 15:04:05 -0700")
+}
+
+func (c *Client) notificationHeader() map[string]string {
+	if c.NotificationURL == "" {
+		return nil
+	}
+	return map[string]string{"X-Override-Notification": c.NotificationURL}
 }
 
 // Refund adalah satu entri pada riwayat refund transaksi.

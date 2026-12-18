@@ -22,7 +22,9 @@ func (s *Server) orderView(ctx context.Context, q querier, id string, forCustome
 	t := s.tables
 	return jsonRow(ctx, q, `SELECT `+t["orders"].object("o", hideOrder...)+` || jsonb_build_object(
 		'paymentPage', (SELECT jsonb_build_object('token',m.snap_token,'redirectUrl',m.redirect_url) FROM midtrans_transactions m
-			JOIN payments p ON p.id=m.payment_id WHERE p.order_id=o.id AND p.status='pending' AND o.status='pending_payment' ORDER BY p.created_at DESC LIMIT 1),
+			JOIN payments p ON p.id=m.payment_id WHERE p.order_id=o.id AND p.status='pending' AND o.status='pending_payment' AND m.channel IS NULL ORDER BY p.created_at DESC LIMIT 1),
+		'paymentInstruction', (SELECT m.instruction || jsonb_build_object('amount',p.amount,'expiresAt',p.expires_at) FROM midtrans_transactions m
+			JOIN payments p ON p.id=m.payment_id WHERE p.order_id=o.id AND p.status='pending' AND o.status='pending_payment' AND m.channel IS NOT NULL ORDER BY p.created_at DESC LIMIT 1),
 		'items', coalesce((SELECT jsonb_agg(`+t["order_items"].object("i")+` ORDER BY i.id) FROM order_items i WHERE i.order_id=o.id),'[]'),
 		'payments', coalesce((SELECT jsonb_agg(`+t["payments"].object("p")+` ORDER BY p.created_at, p.id) FROM payments p WHERE p.order_id=o.id),'[]'),
 		'shipment', (SELECT `+t["shipments"].object("sh")+` FROM shipments sh WHERE sh.order_id=o.id),
@@ -115,9 +117,9 @@ func (s *Server) orderRoutes() {
 		}); err != nil {
 			return err
 		}
-		// Pesanan sudah tersimpan. Bila Midtrans gagal, paymentPage kosong dan klien
+		// Pesanan sudah tersimpan. Bila Midtrans gagal, paymentPage/paymentInstruction kosong dan klien
 		// bisa meminta lagi lewat POST /v1/me/orders/{id}/payments.
-		if err := s.openPayment(r.Context(), id); err != nil {
+		if err := s.openPayment(r.Context(), id, in.PaymentChannel); err != nil {
 			slog.Error("halaman bayar belum dibuat", "order", id, "err", err)
 		}
 		out, err := s.orderView(r.Context(), s.db, id, true)
@@ -160,16 +162,20 @@ func (s *Server) orderRoutes() {
 		})
 	})
 
-	// Mengembalikan halaman bayar yang masih berlaku, atau membuat percobaan baru.
+	// Mengembalikan halaman/instruksi bayar yang masih berlaku, atau membuat percobaan baru.
 	s.customer("POST /v1/me/orders/{id}/payments", func(w http.ResponseWriter, r *http.Request, cid string) error {
 		var in struct {
-			PaymentMethod string `json:"paymentMethod"`
+			PaymentMethod  string `json:"paymentMethod"`
+			PaymentChannel string `json:"paymentChannel"`
 		}
 		if err := decode(w, r, &in); err != nil {
 			return err
 		}
 		id, err := pathID(r, "id")
 		if err != nil {
+			return err
+		}
+		if in.PaymentMethod, err = paymentMethodFor(in.PaymentMethod, in.PaymentChannel); err != nil {
 			return err
 		}
 		ctx := r.Context()
@@ -190,7 +196,8 @@ func (s *Server) orderRoutes() {
 			var open, reusable bool
 			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM payment_methods WHERE code::text=$2 AND is_active),
 				EXISTS(SELECT 1 FROM payments p JOIN midtrans_transactions m ON m.payment_id=p.id
-					WHERE p.order_id=$1 AND p.status='pending' AND p.method::text=$2 AND p.provider=$3)`, o.ID, in.PaymentMethod, s.provider()).Scan(&open, &reusable); err != nil {
+					WHERE p.order_id=$1 AND p.status='pending' AND p.method::text=$2 AND p.provider=$3
+					AND coalesce(m.channel,'')=$4)`, o.ID, in.PaymentMethod, s.provider(), in.PaymentChannel).Scan(&open, &reusable); err != nil {
 				return err
 			}
 			if !open {
@@ -208,7 +215,7 @@ func (s *Server) orderRoutes() {
 		if err != nil {
 			return err
 		}
-		if err := s.openPayment(ctx, id); err != nil {
+		if err := s.openPayment(ctx, id, in.PaymentChannel); err != nil {
 			return err
 		}
 		out, err := s.orderView(ctx, s.db, id, true)

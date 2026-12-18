@@ -39,7 +39,30 @@ var enabledPayments = map[string][]string{
 	"ewallet": {"gopay", "shopeepay", "dana", "ovo"},
 }
 
-var errGateway = fail(http.StatusBadGateway, "payment_gateway", "halaman pembayaran belum bisa dibuat, coba lagi")
+var (
+	errGateway = fail(http.StatusBadGateway, "payment_gateway", "pembayaran belum bisa dibuat, coba lagi")
+	errChannel = fail(http.StatusUnprocessableEntity, "payment_channel_unavailable", "metode pembayaran ini sedang tidak bisa dipakai, pilih metode lain")
+)
+
+// paymentMethodFor menentukan metode kontrak. Kontrak tidak punya metode "gerai",
+// jadi gerai dicatat sebagai virtual_account: sama-sama bayar dengan kode dan refund-nya manual.
+func paymentMethodFor(method, channel string) (string, error) {
+	if channel == "" {
+		return method, nil
+	}
+	c, ok := midtrans.ChannelByCode(channel)
+	if !ok {
+		return "", invalid("paymentChannel tidak dikenal")
+	}
+	want := "virtual_account"
+	if c.Type == midtrans.TypeQRIS {
+		want = "qris"
+	}
+	if method != "" && method != want {
+		return "", invalid("paymentChannel %s tidak cocok dengan paymentMethod %s", channel, method)
+	}
+	return want, nil
+}
 
 func clip(s string, n int) string {
 	if r := []rune(s); len(r) > n {
@@ -48,8 +71,8 @@ func clip(s string, n int) string {
 	return s
 }
 
-// snapTransaction menyusun permintaan Snap dari pesanan. Jumlah item_details = grandTotal.
-func (s *Server) snapTransaction(ctx context.Context, paymentID string) (midtrans.Transaction, error) {
+// gatewayTransaction menyusun permintaan Snap atau Core API dari pesanan. Jumlah item_details = grandTotal.
+func (s *Server) gatewayTransaction(ctx context.Context, paymentID string) (midtrans.Transaction, error) {
 	var t midtrans.Transaction
 	var orderID, method string
 	var expires time.Time
@@ -102,9 +125,10 @@ func (s *Server) snapTransaction(ctx context.Context, paymentID string) (midtran
 	return t, nil
 }
 
-// openPayment membuat halaman bayar untuk percobaan pending terakhir yang belum punya.
-// Dipanggil setelah transaksi database selesai agar tidak ada baris terkunci selama memanggil Midtrans.
-func (s *Server) openPayment(ctx context.Context, orderID string) error {
+// openPayment membuat halaman bayar (channel kosong) atau charge Core API untuk percobaan pending
+// terakhir yang belum punya. Dipanggil setelah transaksi database selesai agar tidak ada baris
+// terkunci selama memanggil Midtrans.
+func (s *Server) openPayment(ctx context.Context, orderID, channel string) error {
 	if s.cfg.Midtrans == nil {
 		return nil
 	}
@@ -116,16 +140,33 @@ func (s *Server) openPayment(ctx context.Context, orderID string) error {
 	} else if err != nil {
 		return err
 	}
-	t, err := s.snapTransaction(ctx, paymentID)
+	t, err := s.gatewayTransaction(ctx, paymentID)
 	if err != nil {
 		return err
 	}
-	pg, err := s.cfg.Midtrans.CreateTransaction(ctx, t)
+	if channel == "" {
+		pg, err := s.cfg.Midtrans.CreateTransaction(ctx, t)
+		if err != nil {
+			slog.Error("gagal membuat transaksi Snap", "reference", t.OrderID, "err", err)
+			return errGateway
+		}
+		_, err = s.db.Exec(ctx, `INSERT INTO midtrans_transactions (payment_id,snap_token,redirect_url) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, paymentID, pg.Token, pg.RedirectURL)
+		return err
+	}
+	instruction, err := s.cfg.Midtrans.Charge(ctx, t, channel)
 	if err != nil {
-		slog.Error("gagal membuat transaksi Snap", "reference", t.OrderID, "err", err)
+		slog.Error("charge Midtrans gagal", "reference", t.OrderID, "channel", channel, "err", err)
+		var rejected *midtrans.Error
+		if errors.As(err, &rejected) {
+			return errChannel
+		}
 		return errGateway
 	}
-	_, err = s.db.Exec(ctx, `INSERT INTO midtrans_transactions (payment_id,snap_token,redirect_url) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, paymentID, pg.Token, pg.RedirectURL)
+	b, err := json.Marshal(instruction)
+	if err != nil {
+		return err
+	}
+	_, err = s.db.Exec(ctx, `INSERT INTO midtrans_transactions (payment_id,channel,instruction) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, paymentID, channel, string(b))
 	return err
 }
 

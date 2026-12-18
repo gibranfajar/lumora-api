@@ -3,10 +3,15 @@ package api
 import (
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
 	"lumora/internal/auth"
+
+	"github.com/jackc/pgx/v5"
+
+	"lumora/internal/midtrans"
 )
 
 // productSQL menghasilkan produk untuk toko: tanpa cost, dengan diskon efektif, harga akhir, dan varian.
@@ -171,6 +176,25 @@ func (s *Server) publicRoutes() {
 	} else {
 		s.handle("POST /v1/webhooks/payments", s.paymentWebhook)
 	}
+
+	// Kanal Core API untuk aplikasi mobile; ikut mati bila metodenya dimatikan di backoffice.
+	s.handle("GET /v1/payment-channels", func(w http.ResponseWriter, r *http.Request) error {
+		rows, err := s.db.Query(r.Context(), `SELECT code::text FROM payment_methods WHERE is_active`)
+		if err != nil {
+			return err
+		}
+		active, err := pgx.CollectRows(rows, pgx.RowTo[string])
+		if err != nil {
+			return err
+		}
+		list := []midtrans.Channel{}
+		for _, c := range midtrans.Channels() {
+			if method, err := paymentMethodFor("", c.Code); err == nil && slices.Contains(active, method) {
+				list = append(list, c)
+			}
+		}
+		return reply(w, 200, list)
+	})
 
 	s.handle("POST /v1/auth/register", s.register)
 	s.handle("POST /v1/auth/forgot-password", s.forgotPassword)

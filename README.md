@@ -116,6 +116,7 @@ Tes integrasi **menghapus isi** `TEST_DATABASE_URL`, dan menolak database yang n
 | `GET /v1/products/{slug}/reviews`                                                                                                    | Ulasan yang tayang                                                         |
 | `GET /v1/{categories,collections,size-guides,banners,hero-slides,editorials,ticker-messages,popups,home-sections,pages,faqs,stores}` | Isi toko; `banners` dan `hero-slides` menerima `?channel=web\|app`         |
 | `GET /v1/{shipping-methods,payment-methods,member-tiers,media-assets,settings}`, `GET /v1/pages/{slug}`                              | Data pendukung                                                             |
+| `GET /v1/payment-channels` | Kanal bayar [Core API](#core-api-aplikasi-mobile) |
 | `POST /v1/newsletter`                                                                                                                | `{email}`                                                                  |
 | `POST /v1/auth/register`, `POST /v1/auth/login`                                                                                      | Akun pelanggan                                                             |
 | `POST /v1/auth/forgot-password`, `POST /v1/auth/reset-password`                                                                      | [Lupa kata sandi](#lupa-kata-sandi)                                        |
@@ -130,7 +131,7 @@ Tes integrasi **menghapus isi** `TEST_DATABASE_URL`, dan menolak database yang n
 | `POST /v1/me/checkout/quote`                                      | `{items:[{variantId,quantity}], addressId, shippingMethodId, voucherCode?}` |
 | `GET, POST /v1/me/orders`, `GET /v1/me/orders/{id}`               | Buat pesanan: isi quote ditambah `paymentMethod`, `customerNote?`           |
 | `POST /v1/me/orders/{id}/cancel`                                  | Batal (maksimal 24 jam, belum dikirim)                                      |
-| `POST /v1/me/orders/{id}/payments` | Minta halaman bayar atau ganti metode: `{paymentMethod}` |
+| `POST /v1/me/orders/{id}/payments` | Minta pembayaran atau ganti metode: `{paymentMethod}` (Snap) atau `{paymentChannel}` (Core API) |
 | `POST /v1/me/orders/{id}/sync-payment` | Cek status bayar ke Midtrans |
 | `POST /v1/me/orders/{id}/confirm-received`                        | Barang diterima                                                             |
 | `POST /v1/me/orders/{id}/returns`                                 | `{reason, resolution}`                                                      |
@@ -210,6 +211,45 @@ BODY='{"providerReference":"LMA-...","status":"paid","amount":199000}'
 SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$PAYMENT_WEBHOOK_SECRET" -r | cut -d' ' -f1)
 curl -X POST http://127.0.0.1:8080/v1/webhooks/payments -H "X-Signature: $SIG" -d "$BODY"
 ```
+
+## Core API (aplikasi mobile)
+
+Aplikasi menampilkan sendiri nomor VA, kode bayar, atau QR, tanpa halaman Snap.
+Web tetap memakai Snap: bedanya hanya ada tidaknya `paymentChannel`.
+
+| `paymentChannel` | Metode | Yang ditampilkan |
+| --- | --- | --- |
+| `qris` | `qris` | `qrString` (buat QR di aplikasi) atau `qrImageUrl` |
+| `bca_va`, `bni_va`, `bri_va`, `bsi_va`, `permata_va`, `cimb_va` | `virtual_account` | `vaNumber` |
+| `mandiri_va` | `virtual_account` | `billerCode` dan `billKey` (menu Multipayment di Livin') |
+| `alfamart`, `indomaret` | `virtual_account` | `paymentCode` (ditunjukkan ke kasir) |
+
+1. `GET /v1/payment-channels` untuk daftar pilihan (`code`, `name`, `type`: `qris`, `virtual_account`, `retail`).
+2. `POST /v1/me/orders` dengan `paymentChannel`; `paymentMethod` tidak perlu dikirim.
+3. Tampilkan `paymentInstruction` dari jawabannya:
+   ```json
+   {"channel": "bca_va", "name": "BCA Virtual Account", "type": "virtual_account",
+    "vaNumber": "92549367560321830569589", "amount": 423750, "expiresAt": "2026-12-19T10:55:26+00:00"}
+   ```
+4. Cek status dengan `GET /v1/me/orders/{id}`. Pesanan berubah dari `pending_payment` setelah notifikasi Midtrans masuk.
+   Tombol "Saya sudah bayar" memanggil `POST .../sync-payment` (maksimal 10 kali per 5 menit, jangan dipakai untuk polling).
+
+Ganti kanal: `POST /v1/me/orders/{id}/payments` dengan `{paymentChannel}`. Kanal yang sama mengembalikan instruksi yang sama.
+Bila `paymentInstruction` kosong setelah membuat pesanan, panggil endpoint ini lagi.
+
+| Galat | Arti |
+| --- | --- |
+| 422 `payment_channel_unavailable` | Midtrans menolak kanal ini (belum aktif, atau nominal di luar batasnya) |
+| 502 `payment_gateway` | Midtrans tidak bisa dihubungi, coba lagi |
+
+Perlu diketahui:
+
+- **SeaBank tidak tersedia.** Core API tidak mendukungnya, dan nama bank yang tidak dikenal dibalas dengan VA Permata.
+- **BSI** berjalan di sandbox tetapi tidak tercantum di dokumentasi Core API. Pastikan ke Midtrans sebelum produksi.
+- Setiap kanal harus diaktifkan di dashboard Midtrans produksi.
+- Kontrak belum punya metode "gerai", jadi Alfamart dan Indomaret tercatat sebagai `virtual_account`.
+  Refund-nya manual seperti VA, dan mematikan `virtual_account` di backoffice ikut mematikan keduanya.
+- Di lokal, notifikasi tidak sampai ke laptop; pakai `sync-payment`. Bayar uji lewat [simulator sandbox](https://simulator.sandbox.midtrans.com).
 
 ## Lupa kata sandi
 
