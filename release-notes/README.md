@@ -20,5 +20,6 @@ Semua perubahan backend yang perlu diketahui, disusun menurut waktu catatan dibu
 
 | Waktu | Catatan |
 |---|---|
+| 2026-12-18 16:47 | [Voucher pelanggan dan isi halaman informasi](2026-12-18_1647.md) |
 | 2026-12-18 16:44 | [Tampilan baru email lupa kata sandi](2026-12-18_1644.md) |
 | 2026-12-10 13:20 | [Backend Lumora pertama kali ditambahkan](2026-12-10_1320.md) |

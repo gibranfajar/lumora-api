@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"lumora/internal/auth"
+	"lumora/internal/rules"
 )
 
 func cleanEmail(raw string) (string, error) {
@@ -359,6 +360,33 @@ func (s *Server) accountRoutes() {
 	})
 
 	s.mine("store-credit", "store_credit_transactions", "t.created_at DESC")
+	// Voucher yang masih bisa dipakai pelanggan ini: aktif, dalam periode, kuota tersisa,
+	// batas per pelanggan belum tercapai, dan sesuai audiens (semua / pembelian pertama / level member).
+	s.customer("GET /v1/me/vouchers", func(w http.ResponseWriter, r *http.Request, id string) error {
+		ctx := r.Context()
+		tiers, err := memberTiers(ctx, s.db)
+		if err != nil {
+			return err
+		}
+		var spend int64
+		if err := s.db.QueryRow(ctx, spendSQL, id, time.Now()).Scan(&spend); err != nil {
+			return err
+		}
+		tier := rules.TierFor(spend, tiers)
+		t := s.tables["vouchers"]
+		rows, err := jsonRows(ctx, s.db, `SELECT `+t.object("t")+` FROM vouchers t
+			WHERE t.is_active AND now() BETWEEN t.starts_at AND t.ends_at
+			AND (t.audience='all'
+				OR (t.audience='tier' AND t.tier_id=$2)
+				OR (t.audience='first_order' AND NOT EXISTS (SELECT 1 FROM orders WHERE customer_id=$1)))
+			AND (t.quota IS NULL OR t.quota > (SELECT count(*) FROM voucher_redemptions r JOIN orders o ON o.id=r.order_id AND o.status<>'cancelled' WHERE r.voucher_id=t.id))
+			AND t.per_customer_limit > (SELECT count(*) FROM voucher_redemptions r JOIN orders o ON o.id=r.order_id AND o.status<>'cancelled' WHERE r.voucher_id=t.id AND r.customer_id=$1)
+			ORDER BY t.ends_at`, id, tier.ID)
+		if err != nil {
+			return err
+		}
+		return reply(w, 200, rows)
+	})
 	s.mine("reviews", "reviews", "t.created_at DESC")
 	s.mine("tickets", "support_tickets", "t.created_at DESC", "assignedToId")
 

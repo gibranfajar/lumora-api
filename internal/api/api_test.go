@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -520,4 +521,30 @@ func TestBackofficeCRUDAndPermissions(t *testing.T) {
 		a.call(want, "POST", "/v1/auth/login", "", obj{"email": "tebak@example.com", "password": "salah-salah"})
 	}
 	a.invariants()
+}
+
+func TestMyVouchers(t *testing.T) {
+	a := newApp(t)
+	b := a.newBuyer("voucher@example.com")
+	a.call(401, "GET", "/v1/me/vouchers", "", nil)
+
+	codes := func() []string {
+		var rows []struct{ Code string }
+		a.call(200, "GET", "/v1/me/vouchers", b.token, nil).get(t, &rows)
+		out := make([]string, len(rows))
+		for i, r := range rows {
+			out[i] = r.Code
+		}
+		return out
+	}
+	if got := codes(); !slices.Contains(got, "DV-F140") {
+		t.Fatalf("pelanggan baru harus melihat voucher pembelian pertama: %v", got)
+	}
+
+	// Setelah punya pesanan, voucher khusus pembelian pertama tidak lagi ditawarkan.
+	vid, _ := a.variant("raglan-boxy-crop-tee", "S")
+	a.call(201, "POST", "/v1/me/orders", b.token, b.cart(vid, 1))
+	if got := codes(); slices.Contains(got, "DV-F140") {
+		t.Fatalf("DV-F140 seharusnya hilang: %v", got)
+	}
 }
