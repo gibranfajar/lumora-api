@@ -102,7 +102,7 @@ func TestSend(t *testing.T) {
 			c.implicit, c.tls.RootCAs = tc.implicit, pool
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
-			err = c.Send(ctx, "ayu@example.com", "Kode reset", "Kode: 123456\n.titik di awal baris\n")
+			err = c.Send(ctx, "ayu@example.com", "Kode reset", "Kode: 123456\n.titik di awal baris\n", "<p>Kode: <b>123456</b></p>")
 			log := <-got
 			if tc.wantErr {
 				if err == nil || strings.Contains(log, "AUTH") {
@@ -114,7 +114,9 @@ func TestSend(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, want := range []string{"EHLO example.com", "AUTH PLAIN", "MAIL FROM:<noreply@example.com>", "RCPT TO:<ayu@example.com>",
-				`From: "Lumora" <noreply@example.com>`, "Subject: Kode reset", "Kode: 123456", "\n.titik di awal baris"} {
+				`From: "Lumora" <noreply@example.com>`, "Subject: Kode reset", "Kode: 123456", "\n.titik di awal baris",
+				"Content-Type: multipart/alternative; boundary=", "Content-Type: text/plain; charset=utf-8",
+				"Content-Type: text/html; charset=utf-8", "<p>Kode: <b>123456</b></p>"} {
 				if !strings.Contains(log, want) {
 					t.Errorf("tidak ada %q dalam:\n%s", want, log)
 				}

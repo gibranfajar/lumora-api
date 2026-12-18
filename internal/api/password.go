@@ -18,9 +18,9 @@ import (
 	"lumora/internal/auth"
 )
 
-// Mailer mengirim email teks.
+// Mailer mengirim email berisi versi teks dan versi HTML.
 type Mailer interface {
-	Send(ctx context.Context, to, subject, body string) error
+	Send(ctx context.Context, to, subject, text, html string) error
 }
 
 const (
@@ -79,14 +79,15 @@ func (s *Server) forgotPassword(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	if tag.RowsAffected() == 1 {
-		body := fmt.Sprintf("Halo,\n\nKode untuk mengatur ulang kata sandi akun Lumora Anda:\n\n    %s\n\n"+
-			"Kode berlaku %d menit. Jangan bagikan kode ini kepada siapa pun.\n"+
-			"Bila Anda tidak memintanya, abaikan email ini; kata sandi Anda tidak berubah.\n", code, int(resetTTL.Minutes()))
+		text, html, err := resetEmail(code)
+		if err != nil {
+			return err
+		}
 		// Dikirim di belakang layar: lama respons tidak boleh bergantung pada ada tidaknya akun.
 		s.mails.Go(func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			defer cancel()
-			if err := s.cfg.Mail.Send(ctx, email, "Kode reset kata sandi Lumora", body); err != nil {
+			if err := s.cfg.Mail.Send(ctx, email, "Kode reset kata sandi Lumora", text, html); err != nil {
 				slog.Error("email reset kata sandi gagal", "customer", id, "err", err)
 			}
 		})

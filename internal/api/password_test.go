@@ -2,7 +2,9 @@ package api
 
 import (
 	"context"
+	"errors"
 	"regexp"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -13,10 +15,14 @@ type fakeMail struct {
 	sent []string // "tujuan kode"
 }
 
-func (m *fakeMail) Send(_ context.Context, to, _, body string) error {
+func (m *fakeMail) Send(_ context.Context, to, _, text, html string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.sent = append(m.sent, to+" "+regexp.MustCompile(`\b\d{6}\b`).FindString(body))
+	code := regexp.MustCompile(`\b\d{6}\b`).FindString(text)
+	if !strings.Contains(html, ">"+code+"<") {
+		return errors.New("kode tidak ada di HTML")
+	}
+	m.sent = append(m.sent, to+" "+code)
 	return nil
 }
 

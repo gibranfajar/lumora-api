@@ -1,4 +1,4 @@
-// Package mailer mengirim email teks lewat SMTP yang wajib memakai TLS.
+// Package mailer mengirim email teks + HTML lewat SMTP yang wajib memakai TLS.
 package mailer
 
 import (
@@ -7,9 +7,12 @@ import (
 	"crypto/tls"
 	"fmt"
 	"mime"
+	"mime/multipart"
+	"mime/quotedprintable"
 	"net"
 	"net/mail"
 	"net/smtp"
+	"net/textproto"
 	"strings"
 	"time"
 )
@@ -41,8 +44,12 @@ func New(host, port, username, password, from string) (*Client, error) {
 	}, nil
 }
 
-// Send mengirim satu email teks. Batas waktu mengikuti ctx.
-func (c *Client) Send(ctx context.Context, to, subject, body string) error {
+// Send mengirim satu email; html ditampilkan bila klien mendukung, selain itu text. Batas waktu mengikuti ctx.
+func (c *Client) Send(ctx context.Context, to, subject, text, html string) error {
+	body, contentType, err := alternative(text, html)
+	if err != nil {
+		return err
+	}
 	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", c.addr)
 	if err != nil {
 		return err
@@ -85,9 +92,9 @@ func (c *Client) Send(ctx context.Context, to, subject, body string) error {
 		return err
 	}
 	if _, err := fmt.Fprintf(w, "From: %s\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMessage-ID: <%s@%s>\r\n"+
-		"MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n%s",
+		"MIME-Version: 1.0\r\nContent-Type: %s\r\n\r\n%s",
 		c.from.String(), (&mail.Address{Address: to}).String(), mime.QEncoding.Encode("utf-8", subject),
-		time.Now().Format(time.RFC1123Z), rand.Text(), domain, body); err != nil {
+		time.Now().Format(time.RFC1123Z), rand.Text(), domain, contentType, body); err != nil {
 		return err
 	}
 	if err := w.Close(); err != nil {
@@ -96,4 +103,31 @@ func (c *Client) Send(ctx context.Context, to, subject, body string) error {
 	// Email sudah diterima server; kegagalan QUIT tidak berarti gagal kirim.
 	_ = s.Quit()
 	return nil
+}
+
+// alternative menyusun badan multipart/alternative. Urutannya penting: versi yang diutamakan paling akhir.
+func alternative(text, html string) (body, contentType string, err error) {
+	var b strings.Builder
+	w := multipart.NewWriter(&b)
+	for _, p := range []struct{ kind, content string }{{"text/plain", text}, {"text/html", html}} {
+		part, err := w.CreatePart(textproto.MIMEHeader{
+			"Content-Type":              {p.kind + "; charset=utf-8"},
+			"Content-Transfer-Encoding": {"quoted-printable"},
+		})
+		if err != nil {
+			return "", "", err
+		}
+		// Quoted-printable menjaga baris tetap pendek sesuai batas SMTP.
+		q := quotedprintable.NewWriter(part)
+		if _, err := q.Write([]byte(p.content)); err != nil {
+			return "", "", err
+		}
+		if err := q.Close(); err != nil {
+			return "", "", err
+		}
+	}
+	if err := w.Close(); err != nil {
+		return "", "", err
+	}
+	return b.String(), mime.FormatMediaType("multipart/alternative", map[string]string{"boundary": w.Boundary()}), nil
 }
