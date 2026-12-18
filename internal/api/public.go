@@ -173,6 +173,8 @@ func (s *Server) publicRoutes() {
 	}
 
 	s.handle("POST /v1/auth/register", s.register)
+	s.handle("POST /v1/auth/forgot-password", s.forgotPassword)
+	s.handle("POST /v1/auth/reset-password", s.resetPassword)
 	s.handle("POST /v1/auth/login", s.login(auth.KindCustomer, `SELECT id, coalesce(password_hash,'') FROM customers WHERE email=$1 AND is_active AND deleted_at IS NULL`, "customers"))
 	s.handle("POST /v1/staff/auth/login", s.login(auth.KindStaff, `SELECT id, coalesce(password_hash,'') FROM staff_users WHERE email=$1 AND is_active`, "staff_users"))
 }

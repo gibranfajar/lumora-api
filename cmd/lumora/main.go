@@ -17,6 +17,7 @@ import (
 	"lumora/internal/api"
 	"lumora/internal/auth"
 	"lumora/internal/database"
+	"lumora/internal/mailer"
 	"lumora/internal/midtrans"
 )
 
@@ -60,6 +61,31 @@ func midtransFromEnv() (*midtrans.Client, error) {
 	c.NotificationURL = os.Getenv("MIDTRANS_NOTIFICATION_URL")
 	c.FinishURL = os.Getenv("MIDTRANS_FINISH_URL")
 	return c, nil
+}
+
+// mailerFromEnv mengembalikan nil bila SMTP_HOST kosong.
+func mailerFromEnv() (api.Mailer, error) {
+	host := strings.TrimSpace(os.Getenv("SMTP_HOST"))
+	if host == "" {
+		return nil, nil
+	}
+	user, err := env("SMTP_USERNAME", 1)
+	if err != nil {
+		return nil, err
+	}
+	password, err := env("SMTP_PASSWORD", 1)
+	if err != nil {
+		return nil, err
+	}
+	port := os.Getenv("SMTP_PORT")
+	if port == "" {
+		port = "587"
+	}
+	from := os.Getenv("SMTP_FROM")
+	if from == "" {
+		from = user
+	}
+	return mailer.New(host, port, user, password, from)
 }
 
 func run(ctx context.Context, command string) error {
@@ -112,6 +138,13 @@ func run(ctx context.Context, command string) error {
 			}
 			slog.Warn("MIDTRANS_SERVER_KEY kosong: pembayaran dalam mode simulasi")
 		}
+		mail, err := mailerFromEnv()
+		if err != nil {
+			return err
+		}
+		if mail == nil {
+			slog.Warn("SMTP_HOST kosong: lupa kata sandi dimatikan")
+		}
 		var origins []string
 		for _, o := range strings.Split(os.Getenv("CORS_ORIGINS"), ",") {
 			if o = strings.TrimSpace(o); o != "" {
@@ -122,7 +155,7 @@ func run(ctx context.Context, command string) error {
 		if mediaDir == "" {
 			mediaDir = "media"
 		}
-		server, err := api.New(ctx, pool, api.Config{JWTSecret: []byte(jwt), WebhookSecret: []byte(webhook), CORSOrigins: origins, Midtrans: gateway, MediaDir: mediaDir, TrustProxy: os.Getenv("TRUST_PROXY") == "true"})
+		server, err := api.New(ctx, pool, api.Config{JWTSecret: []byte(jwt), WebhookSecret: []byte(webhook), CORSOrigins: origins, Midtrans: gateway, Mail: mail, MediaDir: mediaDir, TrustProxy: os.Getenv("TRUST_PROXY") == "true"})
 		if err != nil {
 			return err
 		}

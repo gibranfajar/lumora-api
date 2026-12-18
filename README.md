@@ -118,6 +118,7 @@ Tes integrasi **menghapus isi** `TEST_DATABASE_URL`, dan menolak database yang n
 | `GET /v1/{shipping-methods,payment-methods,member-tiers,media-assets,settings}`, `GET /v1/pages/{slug}`                              | Data pendukung                                                             |
 | `POST /v1/newsletter`                                                                                                                | `{email}`                                                                  |
 | `POST /v1/auth/register`, `POST /v1/auth/login`                                                                                      | Akun pelanggan                                                             |
+| `POST /v1/auth/forgot-password`, `POST /v1/auth/reset-password`                                                                      | [Lupa kata sandi](#lupa-kata-sandi)                                        |
 
 ### Pelanggan
 
@@ -210,6 +211,28 @@ SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$PAYMENT_WEBHOOK_SECRET"
 curl -X POST http://127.0.0.1:8080/v1/webhooks/payments -H "X-Signature: $SIG" -d "$BODY"
 ```
 
+## Lupa kata sandi
+
+Khusus akun pelanggan. Kode 6 digit dikirim ke email.
+
+1. `POST /v1/auth/forgot-password` dengan `{email}`. Jawabannya selalu 204, terdaftar atau tidak. Panggil lagi untuk kirim ulang.
+2. `POST /v1/auth/reset-password` dengan `{email, code, newPassword}`. Berhasil: 204, lalu pengguna login seperti biasa.
+
+Batasnya: kode berlaku 15 menit dan sekali pakai, maksimal 5 tebakan per kode, jeda kirim ulang 1 menit, maksimal 5 kode per akun per 24 jam.
+Sesi yang sudah login tetap berlaku sampai tokennya habis (maksimal 12 jam).
+
+### Mail server
+
+Isi `SMTP_*` di `.env` (lihat [.env.example](.env.example)), lalu jalankan `migrate` dan `serve` lagi.
+Koneksi wajib TLS. Bila memakai docker-mailserver, buat dulu akun pengirimnya:
+
+```bash
+docker exec -ti mailserver setup email add noreply@aksacode.xyz
+```
+
+Agar email tidak masuk spam, pasang record SPF, DKIM, dan DMARC di DNS domain pengirim.
+Bila `SMTP_HOST` kosong, `forgot-password` menjawab 503. Kegagalan kirim hanya terlihat di log server.
+
 ## Gambar
 
 Berkas disimpan di folder `MEDIA_DIR` (default `media/`). Database hanya menyimpan path relatif seperti `products/<uuid>.webp`.
@@ -252,7 +275,7 @@ Folder `media/` tidak ikut git, jadi harus ikut dicadangkan bersama database.
 
 ## Belum ada
 
-- Pengiriman notifikasi, lupa kata sandi, verifikasi email.
+- Pengiriman notifikasi, verifikasi email, lupa kata sandi untuk staf.
 - Kompresi dan ukuran turunan gambar, penyimpanan objek/CDN, dan unggahan oleh pelanggan.
 - Bayar memakai kredit toko atau gift card (belum dimodelkan di kontrak).
 - Pembatas percobaan login disimpan di memori, jadi hanya berlaku untuk satu instance server.
