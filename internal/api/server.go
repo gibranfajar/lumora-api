@@ -27,6 +27,8 @@ type Config struct {
 	CORSOrigins   []string
 	// Midtrans nil berarti mode simulasi (POST /v1/webhooks/payments).
 	Midtrans *midtrans.Client
+	// Mail nil berarti lupa kata sandi dimatikan.
+	Mail Mailer
 	// TrustProxy hanya boleh true bila server tidak bisa dijangkau selain lewat reverse proxy.
 	TrustProxy bool
 	// MediaDir folder gambar; kosong berarti unggah dan /media dimatikan.
@@ -42,6 +44,7 @@ type Server struct {
 	mux    *http.ServeMux
 	logins *limiter
 	media  *os.Root
+	mails  sync.WaitGroup // email yang sedang dikirim
 }
 
 // New menyiapkan server. Database harus sudah dimigrasi.

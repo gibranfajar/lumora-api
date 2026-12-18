@@ -285,6 +285,10 @@ func (s *Server) accountRoutes() {
 		if _, err := s.db.Exec(r.Context(), `UPDATE customers SET password_hash=$2 WHERE id=$1`, id, newHash); err != nil {
 			return err
 		}
+		// Kode reset yang belum dipakai tidak boleh menimpa kata sandi baru.
+		if _, err := s.db.Exec(r.Context(), `UPDATE password_resets SET expires_at=sent_at WHERE customer_id=$1`, id); err != nil {
+			return err
+		}
 		w.WriteHeader(204)
 		return nil
 	})
