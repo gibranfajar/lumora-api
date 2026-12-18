@@ -222,14 +222,19 @@ func (s *Server) failPayment(ctx context.Context, tx pgx.Tx, o *order, paymentID
 	if _, err := tx.Exec(ctx, `UPDATE orders SET status='cancelled', cancelled_at=$2, cancel_reason='Pembayaran dibatalkan oleh penyedia' WHERE id=$1`, o.ID, s.now()); err != nil {
 		return err
 	}
+	if err := s.notifyOrder(ctx, tx, o.ID, "Pesanan dibatalkan", "Pembayaran pesanan {no} dibatalkan oleh penyedia pembayaran."); err != nil {
+		return err
+	}
 	return audit(ctx, tx, "", "payment_reversed", "orders", o.ID, "Pesanan dibatalkan karena pembayaran dibalik "+o.Number, nil)
 }
 
 // completeRefund menandai refund ke metode asal selesai.
 func (s *Server) completeRefund(ctx context.Context, tx pgx.Tx, refundID, status, actorID string) error {
 	var returnID, paymentID *string
+	var orderID string
+	var amount int64
 	err := tx.QueryRow(ctx, `UPDATE refunds SET status=$2, processed_at=$3, processed_by_id=nullif($4,'')::uuid
-		WHERE id=$1 AND status<>'paid' AND destination='original_payment' RETURNING return_request_id, payment_id`, refundID, status, s.now(), actorID).Scan(&returnID, &paymentID)
+		WHERE id=$1 AND status<>'paid' AND destination='original_payment' RETURNING return_request_id, payment_id, order_id, amount`, refundID, status, s.now(), actorID).Scan(&returnID, &paymentID, &orderID, &amount)
 	if err == pgx.ErrNoRows {
 		return conflict("refund sudah diproses")
 	} else if err != nil || status != "paid" {
@@ -238,8 +243,10 @@ func (s *Server) completeRefund(ctx context.Context, tx pgx.Tx, refundID, status
 	if _, err := tx.Exec(ctx, `UPDATE payments SET status='refunded' WHERE id=$1`, paymentID); err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, `UPDATE return_requests SET status='completed' WHERE id=$1`, returnID)
-	return err
+	if _, err = tx.Exec(ctx, `UPDATE return_requests SET status='completed' WHERE id=$1`, returnID); err != nil {
+		return err
+	}
+	return s.notifyOrder(ctx, tx, orderID, "Refund dikirim", "Refund "+rupiah(amount)+" untuk pesanan {no} sudah dikirim.")
 }
 
 // applyStatus menerapkan status resmi dari Midtrans ke percobaan bayar dan pesanannya.

@@ -17,6 +17,7 @@ import (
 	"lumora/internal/api"
 	"lumora/internal/auth"
 	"lumora/internal/database"
+	"lumora/internal/expo"
 	"lumora/internal/mailer"
 	"lumora/internal/midtrans"
 )
@@ -155,7 +156,7 @@ func run(ctx context.Context, command string) error {
 		if mediaDir == "" {
 			mediaDir = "media"
 		}
-		server, err := api.New(ctx, pool, api.Config{JWTSecret: []byte(jwt), WebhookSecret: []byte(webhook), CORSOrigins: origins, Midtrans: gateway, Mail: mail, MediaDir: mediaDir, TrustProxy: os.Getenv("TRUST_PROXY") == "true"})
+		server, err := api.New(ctx, pool, api.Config{JWTSecret: []byte(jwt), WebhookSecret: []byte(webhook), CORSOrigins: origins, Midtrans: gateway, Mail: mail, Push: expo.New(os.Getenv("EXPO_ACCESS_TOKEN")), MediaDir: mediaDir, TrustProxy: os.Getenv("TRUST_PROXY") == "true"})
 		if err != nil {
 			return err
 		}

@@ -298,7 +298,12 @@ func (s *Server) orderRoutes() {
 			return s.staffOrder(w, r, st, id, summary, nil, func(tx pgx.Tx, o *order) error { return fn(r.Context(), tx, o, st.ID) })
 		}, "orders.write")
 	}
-	action("deliver", "Menandai diterima", func(ctx context.Context, tx pgx.Tx, o *order, _ string) error { return s.deliver(ctx, tx, o) })
+	action("deliver", "Menandai diterima", func(ctx context.Context, tx pgx.Tx, o *order, _ string) error {
+		if err := s.deliver(ctx, tx, o); err != nil {
+			return err
+		}
+		return s.notifyOrder(ctx, tx, o.ID, "Pesanan sampai", "Pesanan {no} sudah sampai. Konfirmasi penerimaan di aplikasi.")
+	})
 	action("complete", "Menyelesaikan", func(ctx context.Context, tx pgx.Tx, o *order, _ string) error { return s.complete(ctx, tx, o) })
 
 	s.staffOnly("POST /v1/staff/orders/{id}/ship", func(w http.ResponseWriter, r *http.Request, st staff) error {
@@ -332,7 +337,12 @@ func (s *Server) orderRoutes() {
 		if err := required(map[string]*string{"reason": &in.Reason}); err != nil {
 			return err
 		}
-		return s.staffOrder(w, r, st, id, "Membatalkan", in, func(tx pgx.Tx, o *order) error { return s.cancel(r.Context(), tx, o, in.Reason, st.ID) })
+		return s.staffOrder(w, r, st, id, "Membatalkan", in, func(tx pgx.Tx, o *order) error {
+			if err := s.cancel(r.Context(), tx, o, in.Reason, st.ID); err != nil {
+				return err
+			}
+			return s.notifyOrder(r.Context(), tx, o.ID, "Pesanan dibatalkan", "Pesanan {no} dibatalkan oleh toko.")
+		})
 	}, "orders.write")
 
 	s.staffOnly("PUT /v1/staff/orders/{id}/note", func(w http.ResponseWriter, r *http.Request, st staff) error {
@@ -400,10 +410,16 @@ func (s *Server) orderRoutes() {
 			}
 			_, err := tx.Exec(ctx, `UPDATE return_requests SET status=$2, resolution=$3, note=$4, decided_by_id=$5, decided_at=$6 WHERE id=$1`,
 				rid, status, resolution, in.Note, st.ID, s.now())
-			if err == nil && !in.Approve {
-				err = s.refreshTier(ctx, tx, o.CustomerID)
+			if err != nil {
+				return err
 			}
-			return err
+			if in.Approve {
+				return s.notifyOrder(ctx, tx, o.ID, "Retur disetujui", "Pengajuan retur pesanan {no} disetujui. Silakan kirim barangnya.")
+			}
+			if err := s.refreshTier(ctx, tx, o.CustomerID); err != nil {
+				return err
+			}
+			return s.notifyOrder(ctx, tx, o.ID, "Retur ditolak", "Pengajuan retur pesanan {no} belum bisa kami setujui.")
 		})
 	}, "returns.write")
 

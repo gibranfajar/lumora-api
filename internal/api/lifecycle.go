@@ -118,8 +118,10 @@ func (s *Server) markPaid(ctx context.Context, tx pgx.Tx, orderID, paymentID str
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO shipments (id,order_id,method_id,fee,weight_gram,created_at) VALUES ($1,$2,$3,$4,$5,$6)`, newID(), orderID, method, o.ShippingFee, weight, now)
-	return err
+	if _, err := tx.Exec(ctx, `INSERT INTO shipments (id,order_id,method_id,fee,weight_gram,created_at) VALUES ($1,$2,$3,$4,$5,$6)`, newID(), orderID, method, o.ShippingFee, weight, now); err != nil {
+		return err
+	}
+	return s.notifyOrder(ctx, tx, orderID, "Pembayaran diterima", "Pesanan {no} sedang dikemas.")
 }
 
 func guessShipping(ctx context.Context, tx pgx.Tx, o *order) (string, int, error) {
@@ -213,8 +215,10 @@ func (s *Server) ship(ctx context.Context, tx pgx.Tx, o *order, tracking string)
 	if tag.RowsAffected() == 0 {
 		return conflict("pesanan belum punya data pengiriman")
 	}
-	_, err = tx.Exec(ctx, `UPDATE orders SET status='shipped' WHERE id=$1`, o.ID)
-	return err
+	if _, err := tx.Exec(ctx, `UPDATE orders SET status='shipped' WHERE id=$1`, o.ID); err != nil {
+		return err
+	}
+	return s.notifyOrder(ctx, tx, o.ID, "Pesanan dikirim", "Pesanan {no} dalam perjalanan. Resi: "+tracking)
 }
 
 func (s *Server) deliver(ctx context.Context, tx pgx.Tx, o *order) error {
@@ -327,6 +331,16 @@ func (s *Server) receiveReturn(ctx context.Context, tx pgx.Tx, o *order, returnI
 		return err
 	}
 	if _, err := tx.Exec(ctx, `UPDATE orders SET status='refunded' WHERE id=$1`, o.ID); err != nil {
+		return err
+	}
+	message := "Barang retur pesanan {no} sudah kami terima. Refund sedang diproses."
+	switch {
+	case amount <= 0:
+		message = "Barang retur pesanan {no} sudah kami terima."
+	case resolution == "store_credit":
+		message = "Kredit toko " + rupiah(amount) + " dari retur pesanan {no} sudah ditambahkan."
+	}
+	if err := s.notifyOrder(ctx, tx, o.ID, "Retur diterima", message); err != nil {
 		return err
 	}
 	return s.refreshTier(ctx, tx, o.CustomerID)

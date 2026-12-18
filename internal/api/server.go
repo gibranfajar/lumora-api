@@ -17,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"lumora/internal/auth"
+	"lumora/internal/expo"
 	"lumora/internal/midtrans"
 )
 
@@ -29,6 +30,8 @@ type Config struct {
 	Midtrans *midtrans.Client
 	// Mail nil berarti lupa kata sandi dimatikan.
 	Mail Mailer
+	// Push nil berarti push notification dimatikan (riwayat notifikasi tetap dicatat).
+	Push *expo.Client
 	// TrustProxy hanya boleh true bila server tidak bisa dijangkau selain lewat reverse proxy.
 	TrustProxy bool
 	// MediaDir folder gambar; kosong berarti unggah dan /media dimatikan.
@@ -68,6 +71,7 @@ func New(ctx context.Context, db *pgxpool.Pool, cfg Config) (*Server, error) {
 	s.publicRoutes()
 	s.mediaRoutes()
 	s.accountRoutes()
+	s.pushRoutes()
 	s.orderRoutes()
 	s.staffRoutes()
 	s.resourceRoutes()

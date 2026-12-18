@@ -22,6 +22,7 @@ func (s *Server) RunJobs(ctx context.Context) {
 	frequent := func() {
 		run("tutup halaman bayar lama", s.CloseStalePayments)
 		run("kedaluwarsa pembayaran", s.ExpireOrders)
+		run("kampanye push", s.SendCampaigns)
 		run("penyelesaian otomatis", s.CompleteDelivered)
 	}
 	daily := func() {
@@ -30,6 +31,9 @@ func (s *Server) RunJobs(ctx context.Context) {
 	}
 	reconcile := time.NewTicker(5 * time.Minute)
 	defer reconcile.Stop()
+	if s.cfg.Push != nil {
+		go s.runPush(ctx)
+	}
 	run("cek status pembayaran", s.ReconcilePayments)
 	frequent()
 	daily()
@@ -85,7 +89,10 @@ func (s *Server) ExpireOrders(ctx context.Context) error {
 		if o.Status != "pending_payment" {
 			return nil
 		}
-		return s.cancel(ctx, tx, o, "Pembayaran kedaluwarsa", "")
+		if err := s.cancel(ctx, tx, o, "Pembayaran kedaluwarsa", ""); err != nil {
+			return err
+		}
+		return s.notifyOrder(ctx, tx, o.ID, "Pesanan dibatalkan", "Batas pembayaran pesanan {no} sudah lewat.")
 	})
 }
 

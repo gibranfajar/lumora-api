@@ -137,6 +137,8 @@ Tes integrasi **menghapus isi** `TEST_DATABASE_URL`, dan menolak database yang n
 | `POST /v1/me/orders/{id}/returns`                                 | `{reason, resolution}`                                                      |
 | `GET, POST /v1/me/reviews`                                        | `{orderItemId, rating, comment}`                                            |
 | `GET, POST /v1/me/tickets`                                        | `{subject, message, orderId?}`                                              |
+| `PUT, DELETE /v1/me/push-tokens` | Daftarkan atau hapus perangkat, lihat [Push notification](#push-notification-aplikasi-mobile) |
+| `GET /v1/me/notifications`, `POST /v1/me/notifications/read` | Riwayat notifikasi, tandai semua dibaca |
 | `GET /v1/me/store-credit`                                         | Riwayat kredit toko                                                         |
 
 ### Backoffice (`/v1/staff`)
@@ -250,6 +252,42 @@ Perlu diketahui:
 - Kontrak belum punya metode "gerai", jadi Alfamart dan Indomaret tercatat sebagai `virtual_account`.
   Refund-nya manual seperti VA, dan mematikan `virtual_account` di backoffice ikut mematikan keduanya.
 - Di lokal, notifikasi tidak sampai ke laptop; pakai `sync-payment`. Bayar uji lewat [simulator sandbox](https://simulator.sandbox.midtrans.com).
+
+## Push notification (aplikasi mobile)
+
+Lewat [Expo Push Service](https://docs.expo.dev/push-notifications/sending-notifications/). Server tidak perlu kredensial apa pun.
+Isi `EXPO_ACCESS_TOKEN` hanya bila "enhanced security" diaktifkan di expo.dev.
+
+### Endpoint
+
+| Kapan | Permintaan |
+| --- | --- |
+| Setiap aplikasi dibuka dalam keadaan login | `PUT /v1/me/push-tokens` `{"token": "ExponentPushToken[...]", "platform": "android"}` (atau `ios`) |
+| Sebelum logout | `DELETE /v1/me/push-tokens` `{"token": "ExponentPushToken[...]"}` |
+| Layar notifikasi | `GET /v1/me/notifications?limit=&offset=` menjawab `data`, `total`, `unread` |
+| Layar notifikasi dibuka | `POST /v1/me/notifications/read` |
+
+`data` pada setiap notifikasi, untuk membuka layar yang tepat saat ditekan:
+`{"type":"order","orderId":"...","notificationId":"..."}` atau `{"type":"campaign","campaignId":"...","notificationId":"..."}`.
+
+### Kapan dikirim
+
+Pembayaran diterima, pesanan dikirim, pesanan sampai, pesanan dibatalkan (oleh toko, penyedia pembayaran, atau batas bayar lewat),
+retur disetujui, ditolak, atau diterima, dan refund dikirim. Tindakan pembeli sendiri tidak dikabari.
+
+Kampanye dari backoffice terkirim bila `channel` = `push`, `status` = `scheduled`, dan `scheduledAt` sudah tiba.
+Penerimanya hanya pelanggan dengan `marketingOptIn`. Jadwal yang lewat lebih dari 24 jam tidak dikirim.
+
+Antrean dikirim tiap 10 detik. Gangguan Expo diulang sampai 5 kali, dan token yang sudah tidak terdaftar dihapus otomatis.
+
+### Yang perlu disiapkan di aplikasi
+
+1. Pasang `expo-notifications`, `expo-device`, dan `expo-constants`; tambahkan plugin `expo-notifications` di `app.json`.
+2. Jalankan `eas init` agar ada `projectId`, dipakai pada `getExpoPushTokenAsync({ projectId })`.
+3. Android: buat proyek Firebase, taruh `google-services.json` di aplikasi, dan unggah kunci akun layanan **FCM V1** lewat `eas credentials`.
+4. iOS: akun Apple Developer berbayar; kunci APNs dibuat lewat `eas credentials`.
+5. Minta izin notifikasi, dan di Android buat channel `default`.
+6. Uji dengan **development build** di perangkat asli. Expo Go tidak mendukung push jarak jauh di Android.
 
 ## Lupa kata sandi
 
