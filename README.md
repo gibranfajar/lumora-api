@@ -268,12 +268,19 @@ Isi `EXPO_ACCESS_TOKEN` hanya bila "enhanced security" diaktifkan di expo.dev.
 | Layar notifikasi dibuka | `POST /v1/me/notifications/read` |
 
 `data` pada setiap notifikasi, untuk membuka layar yang tepat saat ditekan:
-`{"type":"order","orderId":"...","notificationId":"..."}` atau `{"type":"campaign","campaignId":"...","notificationId":"..."}`.
+`{"type":"order","orderId":"...","notificationId":"..."}`, `{"type":"campaign","campaignId":"...","notificationId":"..."}`, atau
+`{"type":"promo","flashSaleId":"...","notificationId":"..."}` (voucher: `voucherId`).
 
 ### Kapan dikirim
 
 Pembayaran diterima, pesanan dikirim, pesanan sampai, pesanan dibatalkan (oleh toko, penyedia pembayaran, atau batas bayar lewat),
 retur disetujui, ditolak, atau diterima, dan refund dikirim. Tindakan pembeli sendiri tidak dikabari.
+
+Flash sale dan voucher diumumkan otomatis saat mulai berlaku, hanya ke pelanggan dengan `marketingOptIn`:
+
+- paling cepat 5 menit setelah dibuat, hanya pukul 09.00–21.00 WIB, dan sekali saja per promo;
+- flash sale yang mulai bersamaan digabung menjadi satu notifikasi;
+- voucher `tier` hanya ke tingkat itu, voucher `first_order` hanya ke yang belum pernah memesan.
 
 Kampanye dari backoffice terkirim bila `channel` = `push`, `status` = `scheduled`, dan `scheduledAt` sudah tiba.
 Penerimanya hanya pelanggan dengan `marketingOptIn`. Jadwal yang lewat lebih dari 24 jam tidak dikirim.

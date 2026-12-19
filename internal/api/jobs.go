@@ -23,6 +23,7 @@ func (s *Server) RunJobs(ctx context.Context) {
 		run("tutup halaman bayar lama", s.CloseStalePayments)
 		run("kedaluwarsa pembayaran", s.ExpireOrders)
 		run("kampanye push", s.SendCampaigns)
+		run("pengumuman promo", s.AnnouncePromos)
 		run("penyelesaian otomatis", s.CompleteDelivered)
 	}
 	daily := func() {

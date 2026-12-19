@@ -14,6 +14,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+
 	"lumora/internal/expo"
 )
 
@@ -252,5 +254,105 @@ func TestRupiah(t *testing.T) {
 		if got := rupiah(n); got != want {
 			t.Errorf("%d = %s want %s", n, got, want)
 		}
+	}
+}
+
+func TestPromoNotifications(t *testing.T) {
+	a := newApp(t) // jam tes: 10.00 WIB
+	a.s.cfg.Push = expo.New("")
+	ctx := context.Background()
+
+	exec := func(sql string, args ...any) {
+		t.Helper()
+		if _, err := a.s.db.Exec(ctx, sql, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	announce := func() {
+		t.Helper()
+		if err := a.s.AnnouncePromos(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// settle melewati masa tunggu sejak promo dibuat.
+	settle := func() {
+		exec(`UPDATE flash_sales SET created_at=now()-interval '10 minutes'`)
+		exec(`UPDATE vouchers SET created_at=now()-interval '10 minutes'`)
+	}
+	titles := func(who buyer) (out []string) {
+		t.Helper()
+		var rows []inbox
+		a.call(200, "GET", "/v1/me/notifications", who.token, nil).get(t, &rows)
+		for _, n := range rows {
+			out = append(out, n.Title+" | "+n.Body)
+		}
+		slices.Sort(out)
+		return out
+	}
+	announce() // promo data contoh diumumkan selagi belum ada penerima
+
+	plain, gold, silent := a.newBuyer("promo@example.com"), a.newBuyer("gold@example.com"), a.newBuyer("diam@example.com")
+	for _, who := range []buyer{plain, gold} {
+		a.call(200, "PATCH", "/v1/me", who.token, obj{"marketingOptIn": true})
+	}
+	exec(`UPDATE customers SET tier_id=(SELECT id FROM member_tiers WHERE name='Gold') WHERE email='gold@example.com'`)
+
+	var products []string
+	rows, err := a.s.db.Query(ctx, `SELECT id::text FROM products WHERE status='active' AND deleted_at IS NULL AND discount_percent<50 ORDER BY slug LIMIT 2`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if products, err = pgx.CollectRows(rows, pgx.RowTo[string]); err != nil || len(products) != 2 {
+		t.Fatalf("produk: %v %v", products, err)
+	}
+	var goldTier string
+	if err := a.s.db.QueryRow(ctx, `SELECT id::text FROM member_tiers WHERE name='Gold'`).Scan(&goldTier); err != nil {
+		t.Fatal(err)
+	}
+
+	manager := a.staff("manager")
+	at := func(d time.Duration) string { return a.now().Add(d).Format(time.RFC3339) }
+	name := obj{"id": "Akhir Tahun", "en": "Year End"}
+	for _, p := range products {
+		a.call(201, "POST", "/v1/staff/flash-sales", manager, obj{"name": name, "productId": p, "discountPercent": 50, "stockLimit": 10, "startsAt": at(-time.Hour), "endsAt": at(48 * time.Hour)})
+	}
+	voucher := func(code, audience string, tier any, starts time.Duration) {
+		t.Helper()
+		a.call(201, "POST", "/v1/staff/vouchers", manager, obj{"code": code, "title": obj{"id": "Hemat " + code, "en": code}, "discountType": "percent", "value": 10,
+			"audience": audience, "tierId": tier, "startsAt": at(starts), "endsAt": at(72 * time.Hour)})
+	}
+	voucher("UMUM", "all", nil, -time.Hour)
+	voucher("EMAS", "tier", goldTier, -time.Hour)
+	voucher("BESOK", "all", nil, 24*time.Hour)
+
+	announce()
+	if got := titles(plain); len(got) != 0 {
+		t.Fatalf("belum lewat masa tunggu: %v", got)
+	}
+	settle()
+	announce()
+	announce() // tidak boleh dobel
+	got := titles(plain)
+	if len(got) != 2 || !strings.HasPrefix(got[0], "Flash sale dimulai | 2 produk diskon sampai 50%") || !strings.Contains(got[1], "kode UMUM") {
+		t.Fatalf("notifikasi pelanggan biasa: %v", got)
+	}
+	if got := titles(gold); len(got) != 3 || !strings.Contains(got[1]+got[2], "kode EMAS") {
+		t.Fatalf("notifikasi pelanggan Gold: %v", got)
+	}
+	if got := titles(silent); len(got) != 0 {
+		t.Fatalf("tidak setuju promosi: %v", got)
+	}
+
+	a.advance(36 * time.Hour)                                    // 22.00 WIB: voucher BESOK sudah berlaku, tetapi di luar jam kirim
+	plain.token = a.login("/v1/auth/login", "promo@example.com") // sesi 12 jam sudah habis
+	announce()
+	if got := titles(plain); len(got) != 2 {
+		t.Fatalf("terkirim malam hari: %v", got)
+	}
+	a.advance(12 * time.Hour)
+	plain.token = a.login("/v1/auth/login", "promo@example.com")
+	announce()
+	if got := titles(plain); len(got) != 3 {
+		t.Fatalf("voucher terjadwal: %v", got)
 	}
 }

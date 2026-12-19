@@ -295,6 +295,24 @@ func (s *Server) CheckPushReceipts(ctx context.Context) error {
 	return nil
 }
 
+// broadcast memberi tahu semua pelanggan aktif yang setuju menerima promosi dan memenuhi condition.
+// Di condition, $3 adalah waktu sekarang dan args dimulai dari $5.
+func (s *Server) broadcast(ctx context.Context, q querier, title, body string, data map[string]any, condition string, args ...any) error {
+	b, err := json.Marshal(data)
+	if err != nil {
+		return err
+	}
+	// $3 selalu disebut agar tipenya diketahui walau condition tidak memakainya.
+	_, err = q.Exec(ctx, `WITH n AS (INSERT INTO notifications (id,customer_id,title,body,data,created_at)
+			SELECT gen_random_uuid(), c.id, $1, $2, $4, $3::timestamptz FROM customers c
+			WHERE c.is_active AND c.deleted_at IS NULL AND c.marketing_opt_in AND `+condition+`
+			RETURNING id, customer_id)
+		INSERT INTO push_queue (notification_id,token,created_at,next_attempt_at)
+		SELECT n.id, t.token, $3::timestamptz, $3::timestamptz FROM n JOIN push_tokens t ON t.customer_id=n.customer_id`,
+		append([]any{title, body, s.now(), string(b)}, args...)...)
+	return err
+}
+
 // Audiens kampanye; $3 = sekarang. Semua pelanggan adalah member (level terendah bernama Member).
 var campaignAudience = map[string]string{
 	"all":       `true`,
@@ -328,18 +346,7 @@ func (s *Server) SendCampaigns(ctx context.Context) error {
 				slog.Error("audiens kampanye tidak dikenal", "campaign", c.ID, "audience", c.Audience)
 				continue
 			}
-			data, err := json.Marshal(map[string]any{"type": "campaign", "campaignId": c.ID})
-			if err != nil {
-				return err
-			}
-			// $3 selalu disebut agar tipenya diketahui walau audiensnya tidak memakainya.
-			if _, err := tx.Exec(ctx, `WITH n AS (INSERT INTO notifications (id,customer_id,title,body,data,created_at)
-					SELECT gen_random_uuid(), c.id, $1, $2, $4, $3::timestamptz FROM customers c
-					WHERE c.is_active AND c.deleted_at IS NULL AND c.marketing_opt_in AND `+condition+`
-					RETURNING id, customer_id)
-				INSERT INTO push_queue (notification_id,token,created_at,next_attempt_at)
-				SELECT n.id, t.token, $3::timestamptz, $3::timestamptz FROM n JOIN push_tokens t ON t.customer_id=n.customer_id`,
-				c.Title, c.Message, now, string(data)); err != nil {
+			if err := s.broadcast(ctx, tx, c.Title, c.Message, map[string]any{"type": "campaign", "campaignId": c.ID}, condition); err != nil {
 				return err
 			}
 			if _, err := tx.Exec(ctx, `UPDATE notification_campaigns SET status='sent', sent_at=$2 WHERE id=$1`, c.ID, now); err != nil {
