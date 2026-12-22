@@ -20,6 +20,7 @@ Semua perubahan backend yang perlu diketahui, disusun menurut waktu catatan dibu
 
 | Waktu | Catatan |
 |---|---|
+| 2026-12-22 13:40 | [Wilayah sendiri, ongkir, dan lacak resi](2026-12-22_1340.md) |
 | 2026-12-19 23:42 | [Notifikasi otomatis flash sale dan voucher](2026-12-19_2342.md) |
 | 2026-12-18 18:52 | [Push notification aplikasi mobile](2026-12-18_1852.md) |
 | 2026-12-18 17:55 | [Pembayaran Core API untuk aplikasi mobile](2026-12-18_1755.md) |

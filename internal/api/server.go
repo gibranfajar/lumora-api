@@ -19,6 +19,7 @@ import (
 	"lumora/internal/auth"
 	"lumora/internal/expo"
 	"lumora/internal/midtrans"
+	"lumora/internal/rajaongkir"
 )
 
 // Config adalah pengaturan server.
@@ -32,6 +33,10 @@ type Config struct {
 	Mail Mailer
 	// Push nil berarti push notification dimatikan (riwayat notifikasi tetap dicatat).
 	Push *expo.Client
+	// RajaOngkir nil berarti endpoint wilayah dan ongkir menjawab 503.
+	RajaOngkir *rajaongkir.Client
+	// ShipOrigin adalah ID kelurahan RajaOngkir tempat paket dikirim.
+	ShipOrigin int
 	// TrustProxy hanya boleh true bila server tidak bisa dijangkau selain lewat reverse proxy.
 	TrustProxy bool
 	// MediaDir folder gambar; kosong berarti unggah dan /media dimatikan.
@@ -41,13 +46,14 @@ type Config struct {
 
 // Server memegang dependensi semua handler.
 type Server struct {
-	db     *pgxpool.Pool
-	cfg    Config
-	tables map[string]*table
-	mux    *http.ServeMux
-	logins *limiter
-	media  *os.Root
-	mails  sync.WaitGroup // email yang sedang dikirim
+	db        *pgxpool.Pool
+	cfg       Config
+	tables    map[string]*table
+	mux       *http.ServeMux
+	logins    *limiter
+	shipCalls *limiter // panggilan ke RajaOngkir per akun
+	media     *os.Root
+	mails     sync.WaitGroup // email yang sedang dikirim
 }
 
 // New menyiapkan server. Database harus sudah dimigrasi.
@@ -59,7 +65,7 @@ func New(ctx context.Context, db *pgxpool.Pool, cfg Config) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{db: db, cfg: cfg, tables: tables, mux: http.NewServeMux(), logins: &limiter{hits: map[string][]time.Time{}}}
+	s := &Server{db: db, cfg: cfg, tables: tables, mux: http.NewServeMux(), logins: &limiter{hits: map[string][]time.Time{}}, shipCalls: &limiter{hits: map[string][]time.Time{}}}
 	if cfg.MediaDir != "" {
 		if err := os.MkdirAll(cfg.MediaDir, 0o755); err != nil {
 			return nil, err
@@ -73,6 +79,7 @@ func New(ctx context.Context, db *pgxpool.Pool, cfg Config) (*Server, error) {
 	s.accountRoutes()
 	s.pushRoutes()
 	s.orderRoutes()
+	s.shippingRoutes()
 	s.staffRoutes()
 	s.resourceRoutes()
 	return s, nil
@@ -191,7 +198,7 @@ func (s *Server) staffOnly(pattern string, h func(http.ResponseWriter, *http.Req
 	})
 }
 
-// limiter membatasi percobaan login per IP dan email (di memori, per proses).
+// limiter membatasi percobaan per kunci dalam 5 menit (di memori, per proses).
 type limiter struct {
 	mu   sync.Mutex
 	hits map[string][]time.Time

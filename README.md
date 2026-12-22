@@ -140,6 +140,8 @@ Tes integrasi **menghapus isi** `TEST_DATABASE_URL`, dan menolak database yang n
 | `PUT, DELETE /v1/me/push-tokens` | Daftarkan atau hapus perangkat, lihat [Push notification](#push-notification-aplikasi-mobile) |
 | `GET /v1/me/notifications`, `POST /v1/me/notifications/read` | Riwayat notifikasi, tandai semua dibaca |
 | `GET /v1/me/store-credit`                                         | Riwayat kredit toko                                                         |
+| `GET /v1/me/regions/...`, `POST /v1/me/shipping/cost` | [Wilayah dan ongkir](#wilayah-ongkir-dan-lacak-resi) |
+| `GET /v1/me/orders/{id}/tracking` | [Lacak resi](#lacak-resi) |
 
 ### Backoffice (`/v1/staff`)
 
@@ -252,6 +254,82 @@ Perlu diketahui:
 - Kontrak belum punya metode "gerai", jadi Alfamart dan Indomaret tercatat sebagai `virtual_account`.
   Refund-nya manual seperti VA, dan mematikan `virtual_account` di backoffice ikut mematikan keduanya.
 - Di lokal, notifikasi tidak sampai ke laptop; pakai `sync-payment`. Bayar uji lewat [simulator sandbox](https://simulator.sandbox.midtrans.com).
+
+## Wilayah, ongkir, dan lacak resi
+
+Paket gratis [RajaOngkir](https://rajaongkir.com) hanya 100 hit per hari, jadi:
+
+- **Wilayah** disimpan di tabel `regions` kita sendiri, tanpa hit sama sekali.
+- **Ongkir dan lacak resi** memanggil RajaOngkir, lalu jawabannya disimpan di tabel `rajaongkir_cache`.
+
+`go run ./cmd/lumora migrate` membuat tabelnya dan mengisi wilayah (91.599 baris, sekali saja). Lalu isi `.env`:
+
+```
+RAJAONGKIR_API_KEY=...
+RAJAONGKIR_ORIGIN_ID=17545   # ID RajaOngkir asal kirim (17545 = Senayan, Jakarta Selatan)
+```
+
+Semua endpoint butuh login pelanggan.
+
+### Wilayah
+
+| Endpoint | Isi |
+| --- | --- |
+| `GET /v1/me/regions/provinces` | `[{code, name, lat, lng}]` |
+| `GET /v1/me/regions/provinces/{code}/cities` | `[{code, name, lat, lng}]` |
+| `GET /v1/me/regions/cities/{code}/districts` | `[{code, name}]` |
+| `GET /v1/me/regions/districts/{code}/subdistricts` | `[{code, name}]` |
+| `GET /v1/me/regions/search?q=` | `[{code, name, label}]`, minimal 3 karakter, maksimal 20 hasil |
+
+`code` adalah kode Kemendagri (`31`, `31.74`, `31.74.02`, `31.74.02.1001`). Nama provinsi sama dengan yang dipakai
+aplikasi dan zona ongkir toko. Data: [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah)
+(MIT, [lisensi](internal/database/data/wilayah.LICENSE)); koordinatnya menurut README sumber berasal dari Google Maps.
+
+### Cek ongkir
+
+`POST /v1/me/shipping/cost` dengan `{regionCode, items:[{variantId, quantity}]}`. `regionCode` boleh kode kecamatan
+atau kelurahan; tarif diambil per kecamatan.
+
+```json
+{"regionCode": "32.76.06", "weightGram": 700, "options": [
+  {"courierCode": "sicepat", "courierName": "...", "service": "HALU", "description": "...", "cost": 8500, "etd": "2-3 day"}]}
+```
+
+`cost` adalah total ongkir untuk seluruh isi `items`. Kurirnya mengikuti layanan pengiriman yang aktif di backoffice,
+tetapi semua layanan kurir itu ikut tampil, termasuk kargo (misalnya JTR).
+
+**Belum dipakai checkout.** Ongkir pesanan tetap dari zona dan tarif toko, jadi angkanya bisa berbeda.
+
+### Lacak resi
+
+`GET /v1/me/orders/{id}/tracking` melacak resi pesanan milik pelanggan. Nomor resi, kurir, dan 5 digit terakhir
+telepon penerima (diminta JNE) diambil dari pesanan, jadi tidak bisa dipakai melacak resi sembarang.
+
+- Kurir yang bisa dilacak: `jne`, `jnt`, `ninja`, `tiki`, `pos`, `anteraja`, `sap`, `lion`, `wahana`, `first`, `spx`.
+  **SiCepat tidak bisa** (422 `tracking_unsupported`), walau ongkirnya bisa dihitung.
+- `history[].lat/lng` dan `destination` adalah titik **pusat kota**, bukan posisi kurir. Titik yang kotanya
+  tidak dikenal tidak diberi koordinat. Cara menampilkannya: [catatan peta pelacakan](docs/catatan-peta-pelacakan.md).
+- Status pesanan tidak diubah oleh hasil lacak.
+
+### Hemat hit
+
+| Panggilan | Hit | Disimpan |
+| --- | --- | --- |
+| Padanan kecamatan ke ID RajaOngkir | 1 (kadang 2) per kecamatan baru | Selamanya; yang tidak ketemu 1 hari |
+| Ongkir per kecamatan, berat, dan kurir | 1 | 7 hari |
+| Lacak resi | 1 | 3 jam; belum dikenal kurir 1 jam; sudah sampai selamanya |
+
+Jawaban yang tersimpan tidak memakai hit. Tiap akun dibatasi 10 panggilan baru per 5 menit, tetapi **tidak ada batas
+harian di server**: banyak kombinasi baru tetap bisa menghabiskan 100 hit. Bila tarif berubah dan ingin diambil ulang:
+`DELETE FROM rajaongkir_cache WHERE key LIKE 'cost/%';`
+
+| Galat | Arti |
+| --- | --- |
+| 422 `invalid` | `regionCode` tidak dikenal, atau kecamatannya tidak ditemukan di RajaOngkir |
+| 429 `too_many_requests` | Batas per akun terlampaui |
+| 502 `shipping_gateway` | RajaOngkir tidak bisa dihubungi atau menolak kunci (lihat log server) |
+| 503 `shipping_quota` | Kuota harian habis |
+| 503 `unavailable` | `RAJAONGKIR_API_KEY` kosong (wilayah tetap jalan) |
 
 ## Push notification (aplikasi mobile)
 
@@ -376,3 +454,4 @@ Folder `media/` tidak ikut git, jadi harus ikut dicadangkan bersama database.
 | `internal/database` | Koneksi, migrasi, data contoh                     |
 | `internal/auth`     | Kata sandi dan token                              |
 | `internal/midtrans` | Klien Snap dan Core API |
+| `internal/rajaongkir` | Klien ongkir dan lacak resi RajaOngkir |

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -20,6 +21,7 @@ import (
 	"lumora/internal/expo"
 	"lumora/internal/mailer"
 	"lumora/internal/midtrans"
+	"lumora/internal/rajaongkir"
 )
 
 // loadDotEnv membaca .env bila ada; variabel lingkungan yang sudah diset tidak ditimpa.
@@ -89,6 +91,19 @@ func mailerFromEnv() (api.Mailer, error) {
 	return mailer.New(host, port, user, password, from)
 }
 
+// rajaongkirFromEnv mengembalikan nil bila RAJAONGKIR_API_KEY kosong.
+func rajaongkirFromEnv() (*rajaongkir.Client, int, error) {
+	key := strings.TrimSpace(os.Getenv("RAJAONGKIR_API_KEY"))
+	if key == "" {
+		return nil, 0, nil
+	}
+	origin, err := strconv.Atoi(os.Getenv("RAJAONGKIR_ORIGIN_ID"))
+	if err != nil || origin < 1 {
+		return nil, 0, errors.New("RAJAONGKIR_ORIGIN_ID wajib diisi ID kelurahan asal kirim; lihat .env.example")
+	}
+	return rajaongkir.New(key), origin, nil
+}
+
 func run(ctx context.Context, command string) error {
 	url, err := env("DATABASE_URL", 1)
 	if err != nil {
@@ -104,6 +119,13 @@ func run(ctx context.Context, command string) error {
 	case "migrate":
 		if err := database.Migrate(ctx, pool); err != nil {
 			return err
+		}
+		n, err := database.LoadRegions(ctx, pool)
+		if err != nil {
+			return err
+		}
+		if n > 0 {
+			fmt.Printf("%d wilayah dimuat\n", n)
 		}
 		fmt.Println("migrasi selesai")
 		return nil
@@ -146,6 +168,13 @@ func run(ctx context.Context, command string) error {
 		if mail == nil {
 			slog.Warn("SMTP_HOST kosong: lupa kata sandi dimatikan")
 		}
+		ongkir, shipOrigin, err := rajaongkirFromEnv()
+		if err != nil {
+			return err
+		}
+		if ongkir == nil {
+			slog.Warn("RAJAONGKIR_API_KEY kosong: wilayah dan ongkir RajaOngkir dimatikan")
+		}
 		var origins []string
 		for _, o := range strings.Split(os.Getenv("CORS_ORIGINS"), ",") {
 			if o = strings.TrimSpace(o); o != "" {
@@ -156,7 +185,7 @@ func run(ctx context.Context, command string) error {
 		if mediaDir == "" {
 			mediaDir = "media"
 		}
-		server, err := api.New(ctx, pool, api.Config{JWTSecret: []byte(jwt), WebhookSecret: []byte(webhook), CORSOrigins: origins, Midtrans: gateway, Mail: mail, Push: expo.New(os.Getenv("EXPO_ACCESS_TOKEN")), MediaDir: mediaDir, TrustProxy: os.Getenv("TRUST_PROXY") == "true"})
+		server, err := api.New(ctx, pool, api.Config{JWTSecret: []byte(jwt), WebhookSecret: []byte(webhook), CORSOrigins: origins, Midtrans: gateway, RajaOngkir: ongkir, ShipOrigin: shipOrigin, Mail: mail, Push: expo.New(os.Getenv("EXPO_ACCESS_TOKEN")), MediaDir: mediaDir, TrustProxy: os.Getenv("TRUST_PROXY") == "true"})
 		if err != nil {
 			return err
 		}
