@@ -7,5 +7,5 @@ CREATE TABLE promo_notifications (
 );
 
 -- Promo yang sudah berjalan saat fitur ini dipasang tidak diumumkan.
-INSERT INTO promo_notifications SELECT 'flash_sale', id, now() FROM flash_sales WHERE starts_at <= now();
-INSERT INTO promo_notifications SELECT 'voucher', id, now() FROM vouchers WHERE starts_at <= now();
+INSERT INTO promo_notifications SELECT 'flash_sale', id, now() FROM flash_sales WHERE is_active AND starts_at <= now();
+INSERT INTO promo_notifications SELECT 'voucher', id, now() FROM vouchers WHERE is_active AND starts_at <= now();
