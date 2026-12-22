@@ -257,17 +257,18 @@ Perlu diketahui:
 
 ## Wilayah, ongkir, dan lacak resi
 
-Paket gratis [RajaOngkir](https://rajaongkir.com) hanya 100 hit per hari, jadi:
+- **Wilayah** disimpan di tabel `regions` kita sendiri.
+- **Ongkir dan lacak resi** memakai [Biteship](https://biteship.com/id/docs). Jawabannya disimpan di tabel `shipping_cache`.
 
-- **Wilayah** disimpan di tabel `regions` kita sendiri, tanpa hit sama sekali.
-- **Ongkir dan lacak resi** memanggil RajaOngkir, lalu jawabannya disimpan di tabel `rajaongkir_cache`.
-
-`go run ./cmd/lumora migrate` membuat tabelnya dan mengisi wilayah (91.599 baris, sekali saja). Lalu isi `.env`:
+`go run ./cmd/lumora migrate` membuat tabelnya dan mengisi wilayah (sekali saja). Lalu isi `.env`:
 
 ```
-RAJAONGKIR_API_KEY=...
-RAJAONGKIR_ORIGIN_ID=17545   # ID RajaOngkir asal kirim (17545 = Senayan, Jakarta Selatan)
+BITESHIP_API_KEY=biteship_test....
+BITESHIP_ORIGIN_POSTAL_CODE=12190
 ```
+
+Buat kuncinya di dashboard Biteship. Kunci **testing** gratis. Kunci **live** berbayar per permintaan sejak yang pertama
+(per Desember 2026: ongkir Rp5, lacak Rp10, lihat [harga](https://biteship.com/id/pricing)) dan memotong saldo, jadi isi saldo dulu.
 
 Semua endpoint butuh login pelanggan.
 
@@ -281,55 +282,76 @@ Semua endpoint butuh login pelanggan.
 | `GET /v1/me/regions/districts/{code}/subdistricts` | `[{code, name}]` |
 | `GET /v1/me/regions/search?q=` | `[{code, name, label}]`, minimal 3 karakter, maksimal 20 hasil |
 
-`code` adalah kode Kemendagri (`31`, `31.74`, `31.74.02`, `31.74.02.1001`). Nama provinsi sama dengan yang dipakai
-aplikasi dan zona ongkir toko. Data: [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah)
-(MIT, [lisensi](internal/database/data/wilayah.LICENSE)); koordinatnya menurut README sumber berasal dari Google Maps.
+`code` adalah kode Kemendagri (`31`, `31.74`, `31.74.02`, `31.74.02.1001`). Data:
+[cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) (MIT, [lisensi](internal/database/data/wilayah.LICENSE));
+koordinatnya menurut README sumber berasal dari Google Maps.
 
 ### Cek ongkir
 
-`POST /v1/me/shipping/cost` dengan `{regionCode, items:[{variantId, quantity}]}`. `regionCode` boleh kode kecamatan
-atau kelurahan; tarif diambil per kecamatan.
+`POST /v1/me/shipping/cost` dengan `{postalCode, items:[{variantId, quantity}]}`:
 
 ```json
-{"regionCode": "32.76.06", "weightGram": 700, "options": [
-  {"courierCode": "sicepat", "courierName": "...", "service": "HALU", "description": "...", "cost": 8500, "etd": "2-3 day"}]}
+{"postalCode": "16424", "weightGram": 700, "options": [
+  {"courierCode": "jne", "courierName": "JNE", "service": "reg", "description": "Reguler", "cost": 12000, "etd": "1 - 2 days"}]}
 ```
 
-`cost` adalah total ongkir untuk seluruh isi `items`. Kurirnya mengikuti layanan pengiriman yang aktif di backoffice,
-tetapi semua layanan kurir itu ikut tampil, termasuk kargo (misalnya JTR).
+`cost` adalah total ongkir untuk seluruh isi `items`. Kurirnya mengikuti layanan pengiriman yang aktif di backoffice.
+Berat volume tidak dihitung karena produk belum punya ukuran paket.
 
-**Belum dipakai checkout.** Ongkir pesanan tetap dari zona dan tarif toko, jadi angkanya bisa berbeda.
+### Kirim pesanan lewat Biteship
+
+`POST /v1/staff/orders/{id}/ship-biteship` (izin `orders.write`, tombol **Kirim via Biteship** di backoffice) memesan
+kurir untuk pesanan yang sedang dikemas, mengisi nomor resinya, dan menandainya dikirim. `POST .../ship` dengan resi
+manual tetap ada.
+
+- Dengan key live, kurir benar-benar datang dan ongkir dipotong dari saldo. Key testing hanya simulasi.
+- Pengirim diambil dari telepon dan alamat di pengaturan toko; kode posnya dari `BITESHIP_ORIGIN_POSTAL_CODE`.
+  **Keduanya harus menunjuk tempat yang sama.**
+- Nomor pesanan menjadi `reference_id`, jadi menekan ulang tidak memesan kurir dua kali.
+- Membatalkan pesanan kurir dan memperbarui status sampai secara otomatis belum ada; lakukan di dashboard Biteship
+  dan backoffice.
+
+### Di checkout
+
+`POST /v1/me/checkout/quote` dan `POST /v1/me/orders` memakai tarif Biteship ke **kode pos** alamat pembeli (web dan app).
+Jawaban quote berisi `shippingSource`:
+
+- `biteship`: tarif Biteship. Layanan dicocokkan lewat `courierCode` dan `serviceCode` di backoffice.
+  `shippingEtdDays` berisi perkiraan lama kirim dalam hari (`2` atau `1-2`).
+- `store`: zona dan tarif toko, dipakai bila kunci kosong, kode pos tidak dikenal, layanan tidak ditawarkan,
+  saldo habis, atau gangguan. Checkout tidak pernah gagal karena Biteship.
+
+Setelah gagal, akun itu memakai tarif toko selama 15 menit untuk tujuan dan berat yang sama, supaya harga di quote
+sama dengan saat memesan. Jadi **tarif zona di backoffice tetap perlu diisi**. Gratis ongkir dan voucher tidak berubah.
 
 ### Lacak resi
 
-`GET /v1/me/orders/{id}/tracking` melacak resi pesanan milik pelanggan. Nomor resi, kurir, dan 5 digit terakhir
-telepon penerima (diminta JNE) diambil dari pesanan, jadi tidak bisa dipakai melacak resi sembarang.
+`GET /v1/me/orders/{id}/tracking` melacak resi pesanan milik pelanggan. Nomor resi dan kurir diambil dari pesanan,
+jadi tidak bisa dipakai melacak resi sembarang.
 
-- Kurir yang bisa dilacak: `jne`, `jnt`, `ninja`, `tiki`, `pos`, `anteraja`, `sap`, `lion`, `wahana`, `first`, `spx`.
-  **SiCepat tidak bisa** (422 `tracking_unsupported`), walau ongkirnya bisa dihitung.
-- `history[].lat/lng` dan `destination` adalah titik **pusat kota**, bukan posisi kurir. Titik yang kotanya
-  tidak dikenal tidak diberi koordinat. Cara menampilkannya: [catatan peta pelacakan](docs/catatan-peta-pelacakan.md).
+- Memakai `GET /v1/trackings/{resi}/couriers/{kurir}` Biteship. Dokumentasinya hanya menyebutnya sekilas,
+  dan **belum diuji dengan kunci serta resi asli**.
+- `history[].lat/lng` dan `destination` adalah titik **pusat kota**. Biteship tidak mengirim nama kota terpisah, jadi
+  titik hanya muncul bila kota disebut di keterangan kurir. Lihat [catatan peta pelacakan](docs/catatan-peta-pelacakan.md).
 - Status pesanan tidak diubah oleh hasil lacak.
 
-### Hemat hit
+### Penghematan permintaan
 
-| Panggilan | Hit | Disimpan |
-| --- | --- | --- |
-| Padanan kecamatan ke ID RajaOngkir | 1 (kadang 2) per kecamatan baru | Selamanya; yang tidak ketemu 1 hari |
-| Ongkir per kecamatan, berat, dan kurir | 1 | 7 hari |
-| Lacak resi | 1 | 3 jam; belum dikenal kurir 1 jam; sudah sampai selamanya |
+| Jawaban | Disimpan |
+| --- | --- |
+| Ongkir per kode pos, berat, dan kurir | 7 hari; tanpa layanan 1 hari |
+| Lacak resi | 30 menit (key testing: 1 menit); belum dikenal kurir 1 jam; sudah sampai selamanya |
 
-Jawaban yang tersimpan tidak memakai hit. Tiap akun dibatasi 10 panggilan baru per 5 menit, tetapi **tidak ada batas
-harian di server**: banyak kombinasi baru tetap bisa menghabiskan 100 hit. Bila tarif berubah dan ingin diambil ulang:
-`DELETE FROM rajaongkir_cache WHERE key LIKE 'cost/%';`
+Tiap akun dibatasi 10 panggilan baru per 5 menit. Tidak ada batas harian, jadi pantau saldo di dashboard Biteship.
+Untuk mengambil ulang tarif: `DELETE FROM shipping_cache WHERE key LIKE 'bs/cost/%';`
 
 | Galat | Arti |
 | --- | --- |
-| 422 `invalid` | `regionCode` tidak dikenal, atau kecamatannya tidak ditemukan di RajaOngkir |
+| 422 `tracking_unsupported` | Kurirnya tidak menyediakan pelacakan |
 | 429 `too_many_requests` | Batas per akun terlampaui |
-| 502 `shipping_gateway` | RajaOngkir tidak bisa dihubungi atau menolak kunci (lihat log server) |
-| 503 `shipping_quota` | Kuota harian habis |
-| 503 `unavailable` | `RAJAONGKIR_API_KEY` kosong (wilayah tetap jalan) |
+| 502 `shipping_gateway` | Biteship tidak bisa dihubungi atau menolak kunci (lihat log server) |
+| 503 `shipping_quota` | Saldo atau kuota Biteship habis |
+| 503 `unavailable` | `BITESHIP_API_KEY` kosong (wilayah tetap jalan) |
 
 ## Push notification (aplikasi mobile)
 
@@ -454,4 +476,4 @@ Folder `media/` tidak ikut git, jadi harus ikut dicadangkan bersama database.
 | `internal/database` | Koneksi, migrasi, data contoh                     |
 | `internal/auth`     | Kata sandi dan token                              |
 | `internal/midtrans` | Klien Snap dan Core API |
-| `internal/rajaongkir` | Klien ongkir dan lacak resi RajaOngkir |
+| `internal/biteship` | Klien ongkir dan lacak resi Biteship |

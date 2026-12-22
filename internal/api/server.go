@@ -15,11 +15,12 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/sync/singleflight"
 
 	"lumora/internal/auth"
+	"lumora/internal/biteship"
 	"lumora/internal/expo"
 	"lumora/internal/midtrans"
-	"lumora/internal/rajaongkir"
 )
 
 // Config adalah pengaturan server.
@@ -33,9 +34,9 @@ type Config struct {
 	Mail Mailer
 	// Push nil berarti push notification dimatikan (riwayat notifikasi tetap dicatat).
 	Push *expo.Client
-	// RajaOngkir nil berarti endpoint wilayah dan ongkir menjawab 503.
-	RajaOngkir *rajaongkir.Client
-	// ShipOrigin adalah ID kelurahan RajaOngkir tempat paket dikirim.
+	// Biteship nil berarti endpoint wilayah dan ongkir menjawab 503.
+	Biteship *biteship.Client
+	// ShipOrigin adalah kode pos tempat paket dikirim.
 	ShipOrigin int
 	// TrustProxy hanya boleh true bila server tidak bisa dijangkau selain lewat reverse proxy.
 	TrustProxy bool
@@ -51,9 +52,11 @@ type Server struct {
 	tables    map[string]*table
 	mux       *http.ServeMux
 	logins    *limiter
-	shipCalls *limiter // panggilan ke RajaOngkir per akun
-	media     *os.Root
-	mails     sync.WaitGroup // email yang sedang dikirim
+	shipCalls *limiter // panggilan ke Biteship per akun
+	// shipFlight menggabungkan panggilan Biteship yang sama dan bersamaan.
+	shipFlight singleflight.Group
+	media      *os.Root
+	mails      sync.WaitGroup // email yang sedang dikirim
 }
 
 // New menyiapkan server. Database harus sudah dimigrasi.
@@ -80,6 +83,7 @@ func New(ctx context.Context, db *pgxpool.Pool, cfg Config) (*Server, error) {
 	s.pushRoutes()
 	s.orderRoutes()
 	s.shippingRoutes()
+	s.bookingRoutes()
 	s.staffRoutes()
 	s.resourceRoutes()
 	return s, nil

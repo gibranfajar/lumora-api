@@ -17,11 +17,11 @@ import (
 
 	"lumora/internal/api"
 	"lumora/internal/auth"
+	"lumora/internal/biteship"
 	"lumora/internal/database"
 	"lumora/internal/expo"
 	"lumora/internal/mailer"
 	"lumora/internal/midtrans"
-	"lumora/internal/rajaongkir"
 )
 
 // loadDotEnv membaca .env bila ada; variabel lingkungan yang sudah diset tidak ditimpa.
@@ -91,17 +91,18 @@ func mailerFromEnv() (api.Mailer, error) {
 	return mailer.New(host, port, user, password, from)
 }
 
-// rajaongkirFromEnv mengembalikan nil bila RAJAONGKIR_API_KEY kosong.
-func rajaongkirFromEnv() (*rajaongkir.Client, int, error) {
-	key := strings.TrimSpace(os.Getenv("RAJAONGKIR_API_KEY"))
+// biteshipFromEnv mengembalikan nil bila BITESHIP_API_KEY kosong.
+func biteshipFromEnv() (*biteship.Client, int, error) {
+	key := strings.TrimSpace(os.Getenv("BITESHIP_API_KEY"))
 	if key == "" {
 		return nil, 0, nil
 	}
-	origin, err := strconv.Atoi(os.Getenv("RAJAONGKIR_ORIGIN_ID"))
-	if err != nil || origin < 1 {
-		return nil, 0, errors.New("RAJAONGKIR_ORIGIN_ID wajib diisi ID kelurahan asal kirim; lihat .env.example")
+	code := strings.TrimSpace(os.Getenv("BITESHIP_ORIGIN_POSTAL_CODE"))
+	origin, err := strconv.Atoi(code)
+	if err != nil || len(code) != 5 || origin < 10000 {
+		return nil, 0, errors.New("BITESHIP_ORIGIN_POSTAL_CODE wajib diisi kode pos asal kirim (5 angka); lihat .env.example")
 	}
-	return rajaongkir.New(key), origin, nil
+	return biteship.New(key), origin, nil
 }
 
 func run(ctx context.Context, command string) error {
@@ -168,12 +169,12 @@ func run(ctx context.Context, command string) error {
 		if mail == nil {
 			slog.Warn("SMTP_HOST kosong: lupa kata sandi dimatikan")
 		}
-		ongkir, shipOrigin, err := rajaongkirFromEnv()
+		ongkir, shipOrigin, err := biteshipFromEnv()
 		if err != nil {
 			return err
 		}
 		if ongkir == nil {
-			slog.Warn("RAJAONGKIR_API_KEY kosong: wilayah dan ongkir RajaOngkir dimatikan")
+			slog.Warn("BITESHIP_API_KEY kosong: ongkir Biteship dan lacak resi dimatikan")
 		}
 		var origins []string
 		for _, o := range strings.Split(os.Getenv("CORS_ORIGINS"), ",") {
@@ -185,7 +186,7 @@ func run(ctx context.Context, command string) error {
 		if mediaDir == "" {
 			mediaDir = "media"
 		}
-		server, err := api.New(ctx, pool, api.Config{JWTSecret: []byte(jwt), WebhookSecret: []byte(webhook), CORSOrigins: origins, Midtrans: gateway, RajaOngkir: ongkir, ShipOrigin: shipOrigin, Mail: mail, Push: expo.New(os.Getenv("EXPO_ACCESS_TOKEN")), MediaDir: mediaDir, TrustProxy: os.Getenv("TRUST_PROXY") == "true"})
+		server, err := api.New(ctx, pool, api.Config{JWTSecret: []byte(jwt), WebhookSecret: []byte(webhook), CORSOrigins: origins, Midtrans: gateway, Biteship: ongkir, ShipOrigin: shipOrigin, Mail: mail, Push: expo.New(os.Getenv("EXPO_ACCESS_TOKEN")), MediaDir: mediaDir, TrustProxy: os.Getenv("TRUST_PROXY") == "true"})
 		if err != nil {
 			return err
 		}

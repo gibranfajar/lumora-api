@@ -89,6 +89,7 @@ func (s *Server) orderRoutes() {
 		if err := decode(w, r, &in); err != nil {
 			return err
 		}
+		in.live = s.liveRates(r.Context(), cid, in)
 		var q *quote
 		err := s.tx(r.Context(), func(tx pgx.Tx) error {
 			st, err := loadSettings(r.Context(), tx)
@@ -109,6 +110,7 @@ func (s *Server) orderRoutes() {
 		if err := decode(w, r, &in); err != nil {
 			return err
 		}
+		in.live = s.liveRates(r.Context(), cid, in)
 		var id string
 		if err := s.tx(r.Context(), func(tx pgx.Tx) error {
 			var err error

@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"lumora/internal/biteship"
 	"lumora/internal/rules"
 )
 
@@ -46,6 +47,8 @@ type checkoutInput struct {
 	PaymentMethod    string     `json:"paymentMethod"`
 	PaymentChannel   string     `json:"paymentChannel"` // kanal Core API; kosong berarti halaman Snap
 	CustomerNote     *string    `json:"customerNote"`
+
+	live []biteship.Cost // tarif Biteship untuk alamat ini, diisi server; nil berarti tarif zona toko
 }
 
 type quoteLine struct {
@@ -78,7 +81,11 @@ type quote struct {
 	Items      []quoteLine `json:"items"`
 	WeightGram int         `json:"weightGram"`
 	VoucherID  *string     `json:"voucherId"`
-	address    shippingAddress
+	// ShippingSource asal ongkir: "biteship" atau "store" (zona dan tarif toko).
+	ShippingSource string `json:"shippingSource"`
+	// ShippingEtdDays perkiraan lama kirim dalam hari ("2" atau "1-2"), hanya ada pada tarif Biteship.
+	ShippingEtdDays string `json:"shippingEtdDays,omitempty"`
+	address         shippingAddress
 }
 
 func memberTiers(ctx context.Context, q querier) ([]rules.Tier, error) {
@@ -224,16 +231,26 @@ func (s *Server) price(ctx context.Context, tx pgx.Tx, customerID string, in che
 	}
 	tier := rules.TierFor(spend, tiers)
 
-	var base, perKg int64
-	err = tx.QueryRow(ctx, `SELECT r.base_fee, r.per_kg_fee FROM shipping_rates r
-		JOIN shipping_zones z ON z.id=r.zone_id AND z.is_active JOIN shipping_methods m ON m.id=r.method_id AND m.is_active
-		WHERE m.id=$1 AND $2 = ANY(z.provinces) ORDER BY z.created_at LIMIT 1`, in.ShippingMethodID, a.Province).Scan(&base, &perKg)
-	if err == pgx.ErrNoRows {
-		return nil, invalid("layanan kurir tidak tersedia untuk provinsi %s", a.Province)
-	} else if err != nil {
+	// Tarif Biteship diutamakan. Zona toko dipakai bila tarifnya tidak ada.
+	option, live, err := liveFee(ctx, tx, in.ShippingMethodID, in.live)
+	if err != nil {
 		return nil, err
 	}
-	fee := rules.ShippingFee(base, perKg, q.WeightGram)
+	fee := option.Cost
+	q.ShippingSource, q.ShippingEtdDays = "biteship", etdDays(option.ETD)
+	if !live {
+		q.ShippingSource = "store"
+		var base, perKg int64
+		err = tx.QueryRow(ctx, `SELECT r.base_fee, r.per_kg_fee FROM shipping_rates r
+			JOIN shipping_zones z ON z.id=r.zone_id AND z.is_active JOIN shipping_methods m ON m.id=r.method_id AND m.is_active
+			WHERE m.id=$1 AND $2 = ANY(z.provinces) ORDER BY z.created_at LIMIT 1`, in.ShippingMethodID, a.Province).Scan(&base, &perKg)
+		if err == pgx.ErrNoRows {
+			return nil, invalid("layanan kurir tidak tersedia untuk provinsi %s", a.Province)
+		} else if err != nil {
+			return nil, err
+		}
+		fee = rules.ShippingFee(base, perKg, q.WeightGram)
+	}
 
 	var applied *rules.Voucher
 	if voucher != nil {
